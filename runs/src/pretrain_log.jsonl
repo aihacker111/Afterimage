@@ -1,0 +1,22 @@
+{"budget": {"raster_stem": 95520, "track_encoder": 19584, "shared_core": 399996, "track_head": 17415, "bev_forecaster": 85947, "latent_predictor": 74880, "total": 693342, "updated_online": 578238, "slot_bank_params": 59242}}
+{"frame": 200, "seq": 0, "lr": 0.001, "elapsed_s": 53.3, "occ": 0.1608, "motion": 0.277, "exist": 0.2438, "latent": 0.0304, "var": 0.0972, "loss": 0.5846}
+{"frame": 400, "seq": 1, "lr": 0.000993, "elapsed_s": 107.0, "occ": 0.1275, "motion": 0.2378, "exist": 0.11, "latent": 0.0266, "var": 0.0105, "loss": 0.4347}
+{"frame": 600, "seq": 1, "lr": 0.000974, "elapsed_s": 162.0, "occ": 0.1437, "motion": 0.3659, "exist": 0.1601, "latent": 0.0464, "var": 0.0282, "loss": 0.6156}
+{"frame": 800, "seq": 2, "lr": 0.000941, "elapsed_s": 219.6, "occ": 0.1582, "motion": 0.2022, "exist": 0.1909, "latent": 0.0349, "var": 0.0024, "loss": 0.4735}
+{"frame": 1000, "seq": 3, "lr": 0.000897, "elapsed_s": 274.0, "occ": 0.1112, "motion": 0.2503, "exist": 0.1883, "latent": 0.0348, "var": 0.0047, "loss": 0.4735}
+{"frame": 1200, "seq": 3, "lr": 0.000842, "elapsed_s": 326.0, "occ": 0.1258, "motion": 0.1464, "exist": 0.2739, "latent": 0.0292, "var": 0.0044, "loss": 0.4241}
+{"frame": 1400, "seq": 4, "lr": 0.000778, "elapsed_s": 395.9, "occ": 0.1166, "motion": 0.2731, "exist": 0.1936, "latent": 0.0256, "var": 0.0018, "loss": 0.4995}
+{"frame": 1600, "seq": 5, "lr": 0.000707, "elapsed_s": 573.7, "occ": 0.1174, "motion": 0.1996, "exist": 0.1441, "latent": 0.0268, "var": 0.0019, "loss": 0.4027}
+{"frame": 1800, "seq": 5, "lr": 0.000631, "elapsed_s": 626.9, "occ": 0.072, "motion": 0.2253, "exist": 0.1305, "latent": 0.0138, "var": 0.0002, "loss": 0.3694}
+{"frame": 2000, "seq": 6, "lr": 0.000551, "elapsed_s": 678.9, "occ": 0.1081, "motion": 0.1753, "exist": 0.3065, "latent": 0.0194, "var": 0.0013, "loss": 0.4465}
+{"frame": 2200, "seq": 7, "lr": 0.00047, "elapsed_s": 732.3, "occ": 0.1833, "motion": 0.1036, "exist": 0.1804, "latent": 0.0216, "var": 0.003, "loss": 0.3882}
+{"frame": 2400, "seq": 7, "lr": 0.00039, "elapsed_s": 786.0, "occ": 0.1134, "motion": 0.2223, "exist": 0.161, "latent": 0.0185, "var": 0.0011, "loss": 0.4256}
+{"frame": 2600, "seq": 8, "lr": 0.000314, "elapsed_s": 838.5, "occ": 0.0876, "motion": 0.2047, "exist": 0.1399, "latent": 0.0161, "var": 0.0002, "loss": 0.3704}
+{"frame": 2800, "seq": 9, "lr": 0.000242, "elapsed_s": 892.0, "occ": 0.1029, "motion": 0.1347, "exist": 0.2288, "latent": 0.0172, "var": 0.0024, "loss": 0.3609}
+{"frame": 3000, "seq": 9, "lr": 0.000178, "elapsed_s": 947.7, "occ": 0.1061, "motion": 0.2045, "exist": 0.1571, "latent": 0.0158, "var": 0.0005, "loss": 0.3972}
+{"frame": 3200, "seq": 10, "lr": 0.000124, "elapsed_s": 1003.0, "occ": 0.124, "motion": 0.1615, "exist": 0.1674, "latent": 0.0148, "var": 0.0003, "loss": 0.3767}
+{"frame": 3400, "seq": 11, "lr": 7.9e-05, "elapsed_s": 1057.6, "occ": 0.1597, "motion": 0.2321, "exist": 0.2744, "latent": 0.0204, "var": 0.0024, "loss": 0.5395}
+{"frame": 3600, "seq": 11, "lr": 4.7e-05, "elapsed_s": 1112.7, "occ": 0.0857, "motion": 0.2629, "exist": 0.12, "latent": 0.0128, "var": 0.0001, "loss": 0.415}
+{"frame": 3800, "seq": 12, "lr": 2.7e-05, "elapsed_s": 1166.7, "occ": 0.1024, "motion": 0.1711, "exist": 0.1693, "latent": 0.014, "var": 0.0003, "loss": 0.3652}
+{"frame": 4000, "seq": 13, "lr": 2e-05, "elapsed_s": 1219.6, "occ": 0.1079, "motion": 0.0951, "exist": 0.0992, "latent": 0.0108, "var": 0.0, "loss": 0.258}
+{"saved": "runs/src/world_model.pt"}

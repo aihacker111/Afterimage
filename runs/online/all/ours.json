@@ -1,0 +1,1875 @@
+{
+  "method": "ours",
+  "frames": 1300,
+  "wall_s": 351.3,
+  "mAP_raw": 0.2852,
+  "mAP": 0.2973,
+  "AP50_raw": 0.3624,
+  "AP50": 0.3862,
+  "per_class_AP": [
+    0.3337886526941417,
+    0.3306706056098638,
+    0.1768043743799791,
+    0.548516777212124,
+    0.11493154213748225,
+    0.2793761744480343
+  ],
+  "expert_depth_abs_rel": 0.0739,
+  "occ_iou": {
+    "forecast": [
+      0.21120785889707525,
+      0.13737461840383777,
+      0.10185466707205838
+    ],
+    "static_model": [
+      0.1365393360618463,
+      0.058999370673379486,
+      0.04736656062212796
+    ],
+    "static_gt": [
+      0.25930372148859543,
+      0.13371585381065237,
+      0.11460612691466084
+    ]
+  },
+  "latency": {
+    "experts": {
+      "mean_ms": 0.6827405977030419,
+      "p95_ms": 0.8102831500309549
+    },
+    "system": {
+      "mean_ms": 18.613706318459172,
+      "p95_ms": 21.375213149951833
+    },
+    "learning_sync": {
+      "mean_ms": 230.83514943384054,
+      "p95_ms": 284.28107815013846
+    }
+  },
+  "learning_ms_mean": 230.8314406753866,
+  "learning_dropped": 0,
+  "windows": [
+    {
+      "frames": 100,
+      "domain": "clear",
+      "mAP_raw": 0.7887,
+      "mAP": 0.7993,
+      "AP50_raw": 0.8809,
+      "AP50": 0.8951,
+      "occ_iou_h1": 0.2786,
+      "occ_iou_static_h1": 0.1057,
+      "occ_iou_h3": 0.2328,
+      "occ_iou_static_h3": 0.0635,
+      "tracks": 8.04,
+      "learner": {
+        "occ": 0.108,
+        "motion": 0.276,
+        "exist": 0.0275,
+        "latent": 0.0167,
+        "var": 0.0001,
+        "loss": 0.4061,
+        "surprise_z": -0.0639,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0714,
+        "memory": 2,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 200,
+      "domain": "clear",
+      "mAP_raw": 0.7059,
+      "mAP": 0.7208,
+      "AP50_raw": 0.7953,
+      "AP50": 0.8126,
+      "occ_iou_h1": 0.1371,
+      "occ_iou_static_h1": 0.0565,
+      "occ_iou_h3": 0.119,
+      "occ_iou_static_h3": 0.01,
+      "tracks": 5.87,
+      "learner": {
+        "occ": 0.3665,
+        "motion": 0.6373,
+        "exist": 0.0204,
+        "latent": 0.0327,
+        "var": 0.0001,
+        "loss": 1.0304,
+        "surprise_z": 1.4197,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0624,
+        "memory": 9,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 300,
+      "domain": "dusk",
+      "mAP_raw": 0.4463,
+      "mAP": 0.4515,
+      "AP50_raw": 0.5799,
+      "AP50": 0.5941,
+      "occ_iou_h1": 0.1958,
+      "occ_iou_static_h1": 0.0939,
+      "occ_iou_h3": 0.2117,
+      "occ_iou_static_h3": 0.0232,
+      "tracks": 8.31,
+      "learner": {
+        "occ": 0.1988,
+        "motion": 0.238,
+        "exist": 0.3207,
+        "latent": 0.0236,
+        "var": 0.0,
+        "loss": 0.609,
+        "surprise_z": -0.2989,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0637,
+        "memory": 27,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 400,
+      "domain": "dusk",
+      "mAP_raw": 0.5747,
+      "mAP": 0.5963,
+      "AP50_raw": 0.7318,
+      "AP50": 0.7711,
+      "occ_iou_h1": 0.2357,
+      "occ_iou_static_h1": 0.1062,
+      "occ_iou_h3": 0.0759,
+      "occ_iou_static_h3": 0.021,
+      "tracks": 8.66,
+      "learner": {
+        "occ": 0.139,
+        "motion": 0.3424,
+        "exist": 0.0764,
+        "latent": 0.0304,
+        "var": 0.0003,
+        "loss": 0.5348,
+        "surprise_z": -0.6521,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0641,
+        "memory": 36,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 500,
+      "domain": "night",
+      "mAP_raw": 0.296,
+      "mAP": 0.3508,
+      "AP50_raw": 0.4131,
+      "AP50": 0.5164,
+      "occ_iou_h1": 0.151,
+      "occ_iou_static_h1": 0.1172,
+      "occ_iou_h3": 0.0838,
+      "occ_iou_static_h3": 0.0465,
+      "tracks": 7.21,
+      "learner": {
+        "occ": 0.0596,
+        "motion": 0.0,
+        "exist": 0.7741,
+        "latent": 0.0207,
+        "var": 0.0011,
+        "loss": 0.4571,
+        "surprise_z": -0.4282,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0595,
+        "memory": 38,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 600,
+      "domain": "night",
+      "mAP_raw": 0.1249,
+      "mAP": 0.1416,
+      "AP50_raw": 0.1944,
+      "AP50": 0.2388,
+      "occ_iou_h1": 0.1689,
+      "occ_iou_static_h1": 0.0954,
+      "occ_iou_h3": 0.0909,
+      "occ_iou_static_h3": 0.0458,
+      "tracks": 2.82,
+      "learner": {
+        "occ": 0.1305,
+        "motion": 0.0,
+        "exist": 0.0431,
+        "latent": 0.0184,
+        "var": 0.0013,
+        "loss": 0.1614,
+        "surprise_z": -0.5397,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0573,
+        "memory": 43,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 700,
+      "domain": "night",
+      "mAP_raw": 0.0673,
+      "mAP": 0.0686,
+      "AP50_raw": 0.105,
+      "AP50": 0.1151,
+      "occ_iou_h1": 0.1159,
+      "occ_iou_static_h1": 0.0538,
+      "occ_iou_h3": 0.0795,
+      "occ_iou_static_h3": 0.0047,
+      "tracks": 3.87,
+      "learner": {
+        "occ": 0.3505,
+        "motion": 0.0,
+        "exist": 0.0,
+        "latent": 0.0384,
+        "var": 0.0013,
+        "loss": 0.3698,
+        "surprise_z": -0.2373,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0515,
+        "memory": 45,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 800,
+      "domain": "fog",
+      "mAP_raw": 0.1871,
+      "mAP": 0.1864,
+      "AP50_raw": 0.2272,
+      "AP50": 0.2324,
+      "occ_iou_h1": 0.2336,
+      "occ_iou_static_h1": 0.2461,
+      "occ_iou_h3": 0.1134,
+      "occ_iou_static_h3": 0.0601,
+      "tracks": 3.68,
+      "learner": {
+        "occ": 0.0891,
+        "motion": 0.0,
+        "exist": 0.0,
+        "latent": 0.0108,
+        "var": 0.0038,
+        "loss": 0.0949,
+        "surprise_z": -0.6608,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0639,
+        "memory": 50,
+        "trials": 1
+      },
+      "genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 900,
+      "domain": "fog",
+      "mAP_raw": 0.2266,
+      "mAP": 0.228,
+      "AP50_raw": 0.2672,
+      "AP50": 0.2755,
+      "occ_iou_h1": 0.3358,
+      "occ_iou_static_h1": 0.2658,
+      "occ_iou_h3": 0.0781,
+      "occ_iou_static_h3": 0.0747,
+      "tracks": 1.92,
+      "learner": {
+        "occ": 0.0865,
+        "motion": 0.0,
+        "exist": 0.0,
+        "latent": 0.015,
+        "var": 0.0004,
+        "loss": 0.0941,
+        "surprise_z": -0.5168,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.064,
+        "memory": 54,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 1000,
+      "domain": "fog",
+      "mAP_raw": 0.217,
+      "mAP": 0.223,
+      "AP50_raw": 0.2542,
+      "AP50": 0.2658,
+      "occ_iou_h1": 0.3351,
+      "occ_iou_static_h1": 0.1172,
+      "occ_iou_h3": 0.0357,
+      "occ_iou_static_h3": 0.0538,
+      "tracks": 2.2,
+      "learner": {
+        "occ": 0.0572,
+        "motion": 0.0,
+        "exist": 0.6261,
+        "latent": 0.0188,
+        "var": 0.0001,
+        "loss": 0.3797,
+        "surprise_z": -0.0095,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0648,
+        "memory": 55,
+        "trials": 0
+      },
+      "genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 1100,
+      "domain": "rain",
+      "mAP_raw": 0.119,
+      "mAP": 0.1205,
+      "AP50_raw": 0.1711,
+      "AP50": 0.1758,
+      "occ_iou_h1": 0.2352,
+      "occ_iou_static_h1": 0.1519,
+      "occ_iou_h3": 0.1179,
+      "occ_iou_static_h3": 0.1531,
+      "tracks": 3.86,
+      "learner": {
+        "occ": 0.286,
+        "motion": 0.0,
+        "exist": 0.0,
+        "latent": 0.0398,
+        "var": 0.0004,
+        "loss": 0.306,
+        "surprise_z": -0.1348,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0702,
+        "memory": 56,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 1200,
+      "domain": "rain",
+      "mAP_raw": 0.1012,
+      "mAP": 0.1127,
+      "AP50_raw": 0.1674,
+      "AP50": 0.1917,
+      "occ_iou_h1": 0.1752,
+      "occ_iou_static_h1": 0.1154,
+      "occ_iou_h3": 0.0537,
+      "occ_iou_static_h3": 0.0337,
+      "tracks": 3.86,
+      "learner": {
+        "occ": 0.2131,
+        "motion": 0.0,
+        "exist": 0.0,
+        "latent": 0.0225,
+        "var": 0.0001,
+        "loss": 0.2244,
+        "surprise_z": -0.4009,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0697,
+        "memory": 60,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "frames": 1300,
+      "domain": "rain",
+      "mAP_raw": 0.1569,
+      "mAP": 0.1833,
+      "AP50_raw": 0.2492,
+      "AP50": 0.2944,
+      "occ_iou_h1": 0.1734,
+      "occ_iou_static_h1": 0.1777,
+      "occ_iou_h3": 0.017,
+      "occ_iou_static_h3": 0.0056,
+      "tracks": 5.62,
+      "learner": {
+        "occ": 0.2671,
+        "motion": 0.0,
+        "exist": 0.6655,
+        "latent": 0.0395,
+        "var": 0.003,
+        "loss": 0.6199,
+        "surprise_z": 0.1617,
+        "stored": false,
+        "lr": 0.0001,
+        "latent_std": 1.0519,
+        "memory": 67,
+        "trials": 2
+      },
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    }
+  ],
+  "budget": {
+    "raster_stem": 95520,
+    "track_encoder": 19584,
+    "shared_core": 399996,
+    "track_head": 17415,
+    "bev_forecaster": 85947,
+    "latent_predictor": 74880,
+    "total": 693342,
+    "updated_online": 578238,
+    "slot_bank_params": 59242
+  },
+  "events": [
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.342742383480072,
+      "loss_src": 0.3650243878364563,
+      "ratio": 0.938957491337901,
+      "latent_std": 1.0726991891860962,
+      "step": 50,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.4371178150177002,
+      "loss_src": 0.39942553639411926,
+      "ratio": 1.0943662214585834,
+      "latent_std": 1.0720328092575073,
+      "step": 100,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 101,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv[94%] | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xebffff7ff7ffdffbff7ffffffffffbff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.0014263808727264405,
+      "lcb": -0.0021628270675133746,
+      "rel_gain": -0.0035468059725271865,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 101,
+      "decision": "reject",
+      "slot": 2,
+      "mutation": "reroute",
+      "genome": "token_attn | lowrank_mlp | temporal_attn<-h0 | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.003777485489845276,
+      "lcb": 0.0003910021304239287,
+      "rel_gain": 0.009393008804800172,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.31494516134262085,
+      "loss_src": 0.3529894948005676,
+      "ratio": 0.8922224768206173,
+      "latent_std": 1.0736807584762573,
+      "step": 150,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.8909270167350769,
+      "loss_src": 1.0000543594360352,
+      "ratio": 0.8908785890773988,
+      "latent_std": 1.0607513189315796,
+      "step": 200,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 201,
+      "decision": "reject",
+      "slot": 4,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp[94%] | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xfefffffffbef7ffeffffffdffdfbffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.004092518041531245,
+      "lcb": 0.0001660041898477885,
+      "rel_gain": 0.008362692513862123,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 201,
+      "decision": "reject",
+      "slot": 4,
+      "mutation": "reroute",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp<-h1 | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.0027647832532723747,
+      "lcb": -0.011556673198036493,
+      "rel_gain": -0.0056495858979625545,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 1.3393316268920898,
+      "loss_src": 1.5529615879058838,
+      "ratio": 0.8624370604672413,
+      "latent_std": 1.054255723953247,
+      "step": 250,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.5240318179130554,
+      "loss_src": 0.5731408596038818,
+      "ratio": 0.9143159297266514,
+      "latent_std": 1.0633010864257812,
+      "step": 300,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 301,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv[94%] | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xbffdffbffffffffbffffffffff7f7ff6"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.0015648365020751952,
+      "lcb": -0.0023417474748552015,
+      "rel_gain": -0.0015703933455915883,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 301,
+      "decision": "reject",
+      "slot": 2,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn[94%] | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xfffbfffffff7ffff9efeffeffffeffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.0017299085855484008,
+      "lcb": -0.004561254496455468,
+      "rel_gain": 0.0017360516115417295,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 1.1284141540527344,
+      "loss_src": 1.1611050367355347,
+      "ratio": 0.9718450255157697,
+      "latent_std": 1.060309648513794,
+      "step": 350,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.783690869808197,
+      "loss_src": 0.9684178233146667,
+      "ratio": 0.8092487054046643,
+      "latent_std": 1.0629398822784424,
+      "step": 400,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 401,
+      "decision": "reject",
+      "slot": 2,
+      "mutation": "op_swap",
+      "genome": "token_attn | lowrank_mlp | proto_read | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.0023776909708976748,
+      "lcb": -0.004599580399816233,
+      "rel_gain": 0.002164624893453911,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 401,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv[94%] | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xfffdffffffdfd9ffffefffff77ffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.00015360345443089804,
+      "lcb": -0.0017782469405979882,
+      "rel_gain": -0.00013983897203264623,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.7341154217720032,
+      "loss_src": 0.8559719920158386,
+      "ratio": 0.8576395356618389,
+      "latent_std": 1.0648682117462158,
+      "step": 450,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.2917877733707428,
+      "loss_src": 0.3634450435638428,
+      "ratio": 0.8028387744940793,
+      "latent_std": 1.0614668130874634,
+      "step": 500,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 501,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "op_swap",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | temporal_attn | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.02793814222017924,
+      "lcb": -0.051960567425550636,
+      "rel_gain": -0.04902793992486784,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 501,
+      "decision": "reject",
+      "slot": 2,
+      "mutation": "reroute",
+      "genome": "token_attn | lowrank_mlp | temporal_attn<-h0 | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.00087179829676946,
+      "lcb": -0.009959251301862154,
+      "rel_gain": 0.0015298968050117176,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.05119168013334274,
+      "loss_src": 0.06586885452270508,
+      "ratio": 0.7771758064457749,
+      "latent_std": 1.0656638145446777,
+      "step": 550,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.3203297555446625,
+      "loss_src": 0.5401368737220764,
+      "ratio": 0.5930529299680545,
+      "latent_std": 1.0562567710876465,
+      "step": 600,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 601,
+      "decision": "reject",
+      "slot": 1,
+      "mutation": "op_swap",
+      "genome": "token_attn | skip | temporal_attn | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "skip",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.06273116809626421,
+      "lcb": -0.11221841365322877,
+      "rel_gain": -0.18053304432367426,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 601,
+      "decision": "reject",
+      "slot": 5,
+      "mutation": "reroute",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read<-h2",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 9.667016565799713e-05,
+      "lcb": -2.0476917639435696e-05,
+      "rel_gain": 0.0002782055528558131,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.5918020606040955,
+      "loss_src": 1.0099133253097534,
+      "ratio": 0.5859929221377311,
+      "latent_std": 1.0550748109817505,
+      "step": 650,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.550572395324707,
+      "loss_src": 0.5664880275726318,
+      "ratio": 0.9719047332454274,
+      "latent_std": 1.0497556924819946,
+      "step": 700,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 701,
+      "decision": "accept",
+      "slot": 1,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xfffff7efffffffbfef7fffbfffeffdff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.034977025389671325,
+      "lcb": 0.0022211058475349738,
+      "rel_gain": 0.0648942529124991,
+      "frames": 100,
+      "guard": {
+        "ok": true,
+        "loss_cur": 0.48923248052597046,
+        "loss_src": 0.5664880275726318,
+        "ratio": 0.8636236896696707,
+        "latent_std": 1.0480676889419556
+      },
+      "main_genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.29862287640571594,
+      "loss_src": 0.41720250248908997,
+      "ratio": 0.7157744132024354,
+      "latent_std": 1.0621460676193237,
+      "step": 750,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.28982800245285034,
+      "loss_src": 0.42606237530708313,
+      "ratio": 0.6802478210941713,
+      "latent_std": 1.0637210607528687,
+      "step": 800,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 801,
+      "decision": "keep",
+      "slot": 1,
+      "mutation": "rollback_guard",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.0035094925264517467,
+      "lcb": -0.012365925528101066,
+      "rel_gain": 0.009692113261062308,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.2132614105939865,
+      "loss_src": 0.201462522149086,
+      "ratio": 1.0585661706159377,
+      "latent_std": 1.0662897825241089,
+      "step": 850,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.048094604164361954,
+      "loss_src": 0.0861843004822731,
+      "ratio": 0.5580436795939921,
+      "latent_std": 1.0633490085601807,
+      "step": 900,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 901,
+      "decision": "reject",
+      "slot": 5,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read[94%]",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xfffff7efffffffbfef7fffbfffeffdff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xeffffffff7d7ffffbffeffffdfdfffff"
+        }
+      ],
+      "mean_diff": 0.00015623718500137329,
+      "lcb": 7.218078062340091e-07,
+      "rel_gain": 0.00048735230029766307,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 901,
+      "decision": "reject",
+      "slot": 2,
+      "mutation": "op_swap",
+      "genome": "token_attn | lowrank_mlp[94%] | skip | dwconv | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xfffff7efffffffbfef7fffbfffeffdff"
+        },
+        {
+          "op": "skip",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.013727252880732219,
+      "lcb": -0.023254949796941343,
+      "rel_gain": -0.042819564805483185,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp[94%] | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": false,
+      "loss_cur": 0.3381257951259613,
+      "loss_src": 0.30019956827163696,
+      "ratio": 1.126336713515879,
+      "latent_std": 1.0622756481170654,
+      "step": 950,
+      "action": "pause 50 frames, lr x0.5"
+    },
+    {
+      "type": "guard",
+      "ok": false,
+      "loss_cur": 0.328189879655838,
+      "loss_src": 0.28247693181037903,
+      "ratio": 1.1618289591029158,
+      "latent_std": 1.0626022815704346,
+      "step": 1000,
+      "action": "pause 50 frames, lr x0.5"
+    },
+    {
+      "type": "guard",
+      "ok": false,
+      "loss_cur": 0.31334370374679565,
+      "loss_src": 0.26527759432792664,
+      "ratio": 1.1811917419586195,
+      "latent_std": 1.0629469156265259,
+      "step": 1050,
+      "action": "recover (reloaded source, removed 1 memories)"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.45946061611175537,
+      "loss_src": 0.5325916409492493,
+      "ratio": 0.8626883728269732,
+      "latent_std": 1.069348931312561,
+      "step": 1100,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.7337542176246643,
+      "loss_src": 1.0121737718582153,
+      "ratio": 0.7249290961942138,
+      "latent_std": 1.068436622619629,
+      "step": 1150,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 1151,
+      "decision": "reject",
+      "slot": 4,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp[94%] | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffff7ffffeffeff4ffbfffbfff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.00138818030556043,
+      "lcb": -0.0011058460869130607,
+      "rel_gain": 0.003272657592036347,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 1151,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "reroute",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv<-h2 | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": -0.0001830810805161794,
+      "lcb": -0.0013734894300581931,
+      "rel_gain": -0.00043161661760328845,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.3821417987346649,
+      "loss_src": 0.4230319559574127,
+      "ratio": 0.9033402639046392,
+      "latent_std": 1.0690710544586182,
+      "step": 1200,
+      "action": "pass"
+    },
+    {
+      "type": "guard",
+      "ok": true,
+      "loss_cur": 0.7859345078468323,
+      "loss_src": 0.9311177730560303,
+      "ratio": 0.844076367769578,
+      "latent_std": 1.0588308572769165,
+      "step": 1250,
+      "action": "pass"
+    },
+    {
+      "type": "evolution",
+      "step": 1251,
+      "decision": "reject",
+      "slot": 3,
+      "mutation": "op_swap",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | lowrank_mlp | lowrank_mlp | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.019341094096501667,
+      "lcb": -0.005705927705734096,
+      "rel_gain": 0.04168516209086219,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    },
+    {
+      "type": "evolution",
+      "step": 1251,
+      "decision": "reject",
+      "slot": 4,
+      "mutation": "mask",
+      "genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp[94%] | proto_read",
+      "genome_json": [
+        {
+          "op": "token_attn",
+          "src": 0,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 1,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "temporal_attn",
+          "src": 2,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "dwconv",
+          "src": 3,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        },
+        {
+          "op": "lowrank_mlp",
+          "src": 4,
+          "mask": "0xffdffff7f7ff7ffeffffff7fffeffff7"
+        },
+        {
+          "op": "proto_read",
+          "src": 5,
+          "mask": "0xffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "mean_diff": 0.0053392628828684485,
+      "lcb": -0.0002666393573023968,
+      "rel_gain": 0.011507520598762432,
+      "frames": 100,
+      "guard": null,
+      "main_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read"
+    }
+  ],
+  "evolution": {
+    "accepted": 1,
+    "rejected": 18,
+    "rolled_back": 0,
+    "final_genome": "token_attn | lowrank_mlp | temporal_attn | dwconv | lowrank_mlp | proto_read",
+    "final_genome_json": [
+      {
+        "op": "token_attn",
+        "src": 0,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      },
+      {
+        "op": "lowrank_mlp",
+        "src": 1,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      },
+      {
+        "op": "temporal_attn",
+        "src": 2,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      },
+      {
+        "op": "dwconv",
+        "src": 3,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      },
+      {
+        "op": "lowrank_mlp",
+        "src": 4,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      },
+      {
+        "op": "proto_read",
+        "src": 5,
+        "mask": "0xffffffffffffffffffffffffffffffff"
+      }
+    ]
+  },
+  "memory": {
+    "items": 67,
+    "bytes": 16980547
+  },
+  "guards": [
+    {
+      "ok": true,
+      "loss_cur": 0.342742383480072,
+      "loss_src": 0.3650243878364563,
+      "ratio": 0.938957491337901,
+      "latent_std": 1.0726991891860962,
+      "step": 50,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.4371178150177002,
+      "loss_src": 0.39942553639411926,
+      "ratio": 1.0943662214585834,
+      "latent_std": 1.0720328092575073,
+      "step": 100,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.31494516134262085,
+      "loss_src": 0.3529894948005676,
+      "ratio": 0.8922224768206173,
+      "latent_std": 1.0736807584762573,
+      "step": 150,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.8909270167350769,
+      "loss_src": 1.0000543594360352,
+      "ratio": 0.8908785890773988,
+      "latent_std": 1.0607513189315796,
+      "step": 200,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 1.3393316268920898,
+      "loss_src": 1.5529615879058838,
+      "ratio": 0.8624370604672413,
+      "latent_std": 1.054255723953247,
+      "step": 250,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.5240318179130554,
+      "loss_src": 0.5731408596038818,
+      "ratio": 0.9143159297266514,
+      "latent_std": 1.0633010864257812,
+      "step": 300,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 1.1284141540527344,
+      "loss_src": 1.1611050367355347,
+      "ratio": 0.9718450255157697,
+      "latent_std": 1.060309648513794,
+      "step": 350,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.783690869808197,
+      "loss_src": 0.9684178233146667,
+      "ratio": 0.8092487054046643,
+      "latent_std": 1.0629398822784424,
+      "step": 400,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.7341154217720032,
+      "loss_src": 0.8559719920158386,
+      "ratio": 0.8576395356618389,
+      "latent_std": 1.0648682117462158,
+      "step": 450,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.2917877733707428,
+      "loss_src": 0.3634450435638428,
+      "ratio": 0.8028387744940793,
+      "latent_std": 1.0614668130874634,
+      "step": 500,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.05119168013334274,
+      "loss_src": 0.06586885452270508,
+      "ratio": 0.7771758064457749,
+      "latent_std": 1.0656638145446777,
+      "step": 550,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.3203297555446625,
+      "loss_src": 0.5401368737220764,
+      "ratio": 0.5930529299680545,
+      "latent_std": 1.0562567710876465,
+      "step": 600,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.5918020606040955,
+      "loss_src": 1.0099133253097534,
+      "ratio": 0.5859929221377311,
+      "latent_std": 1.0550748109817505,
+      "step": 650,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.550572395324707,
+      "loss_src": 0.5664880275726318,
+      "ratio": 0.9719047332454274,
+      "latent_std": 1.0497556924819946,
+      "step": 700,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.29862287640571594,
+      "loss_src": 0.41720250248908997,
+      "ratio": 0.7157744132024354,
+      "latent_std": 1.0621460676193237,
+      "step": 750,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.28982800245285034,
+      "loss_src": 0.42606237530708313,
+      "ratio": 0.6802478210941713,
+      "latent_std": 1.0637210607528687,
+      "step": 800,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.2132614105939865,
+      "loss_src": 0.201462522149086,
+      "ratio": 1.0585661706159377,
+      "latent_std": 1.0662897825241089,
+      "step": 850,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.048094604164361954,
+      "loss_src": 0.0861843004822731,
+      "ratio": 0.5580436795939921,
+      "latent_std": 1.0633490085601807,
+      "step": 900,
+      "action": "pass"
+    },
+    {
+      "ok": false,
+      "loss_cur": 0.3381257951259613,
+      "loss_src": 0.30019956827163696,
+      "ratio": 1.126336713515879,
+      "latent_std": 1.0622756481170654,
+      "step": 950,
+      "action": "pause 50 frames, lr x0.5"
+    },
+    {
+      "ok": false,
+      "loss_cur": 0.328189879655838,
+      "loss_src": 0.28247693181037903,
+      "ratio": 1.1618289591029158,
+      "latent_std": 1.0626022815704346,
+      "step": 1000,
+      "action": "pause 50 frames, lr x0.5"
+    },
+    {
+      "ok": false,
+      "loss_cur": 0.31334370374679565,
+      "loss_src": 0.26527759432792664,
+      "ratio": 1.1811917419586195,
+      "latent_std": 1.0629469156265259,
+      "step": 1050,
+      "action": "recover (reloaded source, removed 1 memories)"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.45946061611175537,
+      "loss_src": 0.5325916409492493,
+      "ratio": 0.8626883728269732,
+      "latent_std": 1.069348931312561,
+      "step": 1100,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.7337542176246643,
+      "loss_src": 1.0121737718582153,
+      "ratio": 0.7249290961942138,
+      "latent_std": 1.068436622619629,
+      "step": 1150,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.3821417987346649,
+      "loss_src": 0.4230319559574127,
+      "ratio": 0.9033402639046392,
+      "latent_std": 1.0690710544586182,
+      "step": 1200,
+      "action": "pass"
+    },
+    {
+      "ok": true,
+      "loss_cur": 0.7859345078468323,
+      "loss_src": 0.9311177730560303,
+      "ratio": 0.844076367769578,
+      "latent_std": 1.0588308572769165,
+      "step": 1250,
+      "action": "pass"
+    }
+  ]
+}

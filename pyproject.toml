@@ -1,0 +1,16 @@
+[project]
+name = "wmctta"
+version = "0.1.0"
+description = "One multi-task world model with self-restructuring and shadow-mode evolution for continual test-time adaptation of camera perception"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.1", "numpy", "scipy", "pillow"]
+
+[project.optional-dependencies]
+hf = ["transformers>=4.56"]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

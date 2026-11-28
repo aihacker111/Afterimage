@@ -1,0 +1,145 @@
+{
+  "experts": {
+    "img_h": 192,
+    "img_w": 320,
+    "detector": "simulated",
+    "rfdetr_size": "medium",
+    "det_threshold": 0.05,
+    "max_dets": 100,
+    "depth": "simulated",
+    "da3_model": "depth-anything/DA3METRIC-LARGE",
+    "da3_metric_scale": true,
+    "depth_stride": 4,
+    "max_depth": 80.0
+  },
+  "bev": {
+    "x_min": 0.0,
+    "x_max": 40.0,
+    "y_min": -20.0,
+    "y_max": 20.0,
+    "res": 0.5,
+    "cam_height": 1.6,
+    "z_ground": 0.3,
+    "z_max": 2.5,
+    "max_range": 60.0,
+    "flying_tol": 0.1,
+    "free_samples": 16
+  },
+  "track": {
+    "max_tracks": 32,
+    "birth_score": 0.4,
+    "gate_m": 3.0,
+    "gate_per_m": 0.05,
+    "max_misses": 8,
+    "pos_score": 0.5,
+    "boost": 0.5,
+    "min_age": 2,
+    "coast_min": 0.3,
+    "coast_decay": 0.85,
+    "cv_existence": 0.6
+  },
+  "core": {
+    "d": 128,
+    "n_slots": 6,
+    "core_budget": 400000,
+    "n_heads": 4,
+    "n_state": 8,
+    "state_attn_dim": 64,
+    "grid_stride": 4,
+    "ops": [
+      "skip",
+      "token_attn",
+      "temporal_attn",
+      "lowrank_mlp",
+      "dwconv",
+      "proto_read"
+    ],
+    "init_genome": [
+      "token_attn",
+      "lowrank_mlp",
+      "temporal_attn",
+      "dwconv",
+      "lowrank_mlp",
+      "proto_read"
+    ],
+    "max_core_gflops": 4.0
+  },
+  "forecast": {
+    "horizon": 3,
+    "hidden": 32,
+    "feat_dim": 24,
+    "latent_attn_dim": 64,
+    "latent_mlp_rank": 128,
+    "prior_occ": 3.0,
+    "prior_free": -3.0,
+    "prior_unknown": -2.0,
+    "pos_weight": 2.0
+  },
+  "online": {
+    "method": "ours",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "grad_clip": 1.0,
+    "ema": 0.999,
+    "horizons": [
+      1
+    ],
+    "w_latent": 0.5,
+    "w_occ": 1.0,
+    "w_motion": 1.0,
+    "w_exist": 0.5,
+    "w_var": 0.1,
+    "memory": true,
+    "memory_size": 128,
+    "store_all": false,
+    "replay_k": 4,
+    "surprise_z": 2.0,
+    "surprise_beta": 0.01,
+    "train_all": false,
+    "sync": true,
+    "publish_every": 1,
+    "max_queue": 4
+  },
+  "evo": {
+    "enabled": true,
+    "n_variants": 2,
+    "window": 100,
+    "burn_in": 0.25,
+    "delta": 0.01,
+    "z": 2.0,
+    "shadow_every": 1,
+    "trial_lr": 0.0003,
+    "p_op_swap": 0.3,
+    "p_reroute": 0.35,
+    "p_mask": 0.35,
+    "mask_flip_frac": 0.0625,
+    "min_active_frac": 0.25,
+    "monitor_window": 100,
+    "anchor_frames": 8
+  },
+  "guard": {
+    "enabled": true,
+    "check_every": 50,
+    "frames": 8,
+    "worse_tol": 0.1,
+    "var_min": 0.05,
+    "max_failures": 3,
+    "pause_frames": 50,
+    "lr_backoff": 0.5
+  },
+  "pretrain": {
+    "frames": 4000,
+    "lr": 0.001,
+    "replay_k": 7,
+    "memory_size": 600,
+    "horizons": [
+      1,
+      2,
+      3
+    ],
+    "log_every": 200,
+    "ckpt_every": 1000
+  },
+  "seed": 0,
+  "device": "cpu"
+}
