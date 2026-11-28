@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Afterimage · live learning view</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --line: #262c35; --ink: #e8ebef; --quiet: #8c96a3;
+    --raw: #7aa7ff; --fused: #3ddc97; --coast: #ffb347; --gt: #c9d1db; --bad: #ff6b6b; --warn: #ffd166;
+    --free: #233040; --occ: #e8ebef; --unknown: #12161b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); }
+  .badge.live { color: #0f1216; background: var(--fused); border-color: var(--fused); }
+  .badge.replay { color: #0f1216; background: var(--coast); border-color: var(--coast); }
+  .chip { color: var(--quiet); }
+  .chip b { color: var(--ink); font-weight: 600; }
+  button { background: #222832; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--quiet); }
+  input[type=range] { accent-color: var(--fused); }
+  label.tg { color: var(--quiet); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px 16px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  section h2 { margin: 0 0 8px; font-size: 12px; font-weight: 650; color: var(--quiet); text-transform: uppercase; letter-spacing: .6px; display: flex; gap: 10px; align-items: baseline; }
+  section h2 .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  canvas { width: 100%; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--quiet); margin-top: 6px; font-size: 12px; }
+  .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .kpi { background: #12161b; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .kpi .v { font-size: 18px; font-weight: 650; }
+  .kpi .l { color: var(--quiet); font-size: 11px; }
+  .trial { display: grid; grid-template-columns: 1fr 110px 62px; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px dashed var(--line); }
+  .bar { height: 6px; background: #222832; border-radius: 3px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--raw); }
+  .log { max-height: 150px; overflow: auto; font-size: 12px; color: var(--quiet); }
+  .log div { padding: 2px 0; border-top: 1px dashed var(--line); }
+  .log b { color: var(--ink); font-weight: 600; }
+  .light { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  #toast { position: fixed; right: 18px; bottom: 18px; background: #222832; border: 1px solid var(--coast); padding: 8px 12px; border-radius: 8px; opacity: 0; transition: opacity .3s; max-width: 380px; }
+  #empty { color: var(--quiet); padding: 40px; text-align: center; grid-column: 1 / -1; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Afterimage</h1>
+  <span id="mode" class="badge">…</span>
+  <span class="chip">weather <b id="domain">–</b></span>
+  <span class="chip">frame <b id="frame">–</b></span>
+  <span class="chip">method <b id="method">–</b></span>
+  <span class="spacer"></span>
+  <button id="play">⏸ Pause</button>
+  <button id="step" title="One frame">⏭</button>
+  <span class="chip" id="speedLabel">speed</span>
+  <input id="speed" type="range" min="1" max="30" value="10" style="width:110px">
+  <span class="chip"><b id="speedVal">10</b> fps</span>
+  <input id="scrub" type="range" min="0" max="0" value="0" style="width:200px; display:none">
+  <span id="chapters" style="display:none; gap:6px; flex-wrap:wrap"></span>
+  <label class="tg"><input type="checkbox" id="showGT" checked> GT</label>
+  <label class="tg"><input type="checkbox" id="showRaw" checked> RF-DETR boxes</label>
+</header>
+<main id="main">
+  <div id="empty">Waiting for data…</div>
+</main>
+<div id="toast"></div>
+<template id="tpl">
+  <section>
+    <h2>Camera <span class="r" id="camInfo"></span></h2>
+    <canvas id="cam"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--raw)"></i>RF-DETR</span>
+      <span><i class="sw" style="background:var(--fused)"></i>output after fusion</span>
+      <span><i class="sw" style="background:var(--coast)"></i>kept when RF-DETR misses</span>
+      <span><i class="sw" style="background:var(--gt); opacity:.6"></i>ground truth (display only)</span>
+    </div>
+  </section>
+  <section>
+    <h2>BEV map <span class="r" id="bevInfo"></span></h2>
+    <canvas id="bev"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:#f6eee2; box-shadow:0 0 6px #ffecd2"></i>occupied (depth)</span>
+      <span><i class="sw" style="background:#34608c"></i>free</span>
+      <span><i class="sw" style="background:#b06cff"></i>forecast t+1</span>
+      <span><i class="sw" style="background:var(--fused)"></i>tracked object + predicted path</span>
+      <span><i class="sw" style="background:var(--coast)"></i>kept while RF-DETR misses it</span>
+      <span><i class="sw" style="background:rgba(122,167,255,.5)"></i>camera field of view</span>
+    </div>
+  </section>
+  <section>
+    <h2>Brain · shared core <span class="r" id="brainInfo"></span></h2>
+    <canvas id="brain"></canvas>
+    <div class="legend" style="margin:0 0 6px">bar under each slot = share of channels written · dashed arc = slot reads from an earlier point of the residual stream · bold border = a shadow variant is running</div>
+    <div id="trials"></div>
+    <div class="legend" id="opsLegend"></div>
+  </section>
+  <section>
+    <h2>Learning <span class="r" id="learnInfo"></span></h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kMapF">–</div><div class="l">output mAP (window)</div></div>
+      <div class="kpi"><div class="v" id="kMapR">–</div><div class="l">RF-DETR-only mAP</div></div>
+      <div class="kpi"><div class="v" id="kRec">0</div><div class="l">correctly kept objects</div></div>
+      <div class="kpi"><div class="v" id="kGuard">–</div><div class="l">guards</div></div>
+    </div>
+    <canvas id="spark"></canvas>
+    <canvas id="maps" style="margin-top:8px"></canvas>
+    <div class="log" id="log"></div>
+  </section>
+</template>
+<script>
+const OPS = {
+  skip: ["skip", "#5b6472"], token_attn: ["token attention", "#7aa7ff"], temporal_attn: ["temporal attention", "#b48cff"],
+  lowrank_mlp: ["low-rank MLP", "#3ddcc4"], dwconv: ["BEV conv", "#ffb347"], proto_read: ["prototype read", "#ff7eb6"],
+};
+const CLS = ["person", "car", "truck", "bus", "motorcycle", "bicycle"];
+const KIND = { op_swap: "swap operator", reroute: "reroute input", mask: "change mask", rollback_guard: "old structure in shadow" };
+const SERIES = [["loss", "total", "#e8ebef"], ["occ", "map", "#7aa7ff"], ["motion", "motion", "#3ddc97"],
+                ["exist", "existence", "#ffb347"], ["latent", "latent", "#b48cff"], ["surprise_z", "surprise (z)", "#ff6b6b"]];
+const $ = id => document.getElementById(id);
+let mode = null, frames = [], idx = 0, playing = true, playTimer = null, cur = null;
+const hist = { learn: [], maps: [], events: [] };
+const img = new Image();
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function setupCanvas(c, h) { const r = c.getBoundingClientRect(); const d = devicePixelRatio || 1; c.width = r.width * d; c.height = h * d; c.style.height = h + "px"; const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, h]; }
+function fmt(v, d = 1) { return v == null || Number.isNaN(v) ? "–" : (100 * v).toFixed(d); }
+
+function mount() {
+  const main = $("main"); main.innerHTML = ""; main.appendChild($("tpl").content.cloneNode(true));
+  $("opsLegend").innerHTML = Object.entries(OPS).map(([k, [n, c]]) => `<span><i class="sw" style="background:${c}"></i>${n}</span>`).join("");
+}
+
+// ---------------------------------------------------------------- panels
+function drawCam(s) {
+  const c = $("cam"); const W = c.getBoundingClientRect().width; const H = W * s.H / s.W;
+  const [x] = setupCanvas(c, H); const k = W / s.W;
+  if (img.complete && img.naturalWidth) x.drawImage(img, 0, 0, W, H); else { x.fillStyle = "#000"; x.fillRect(0, 0, W, H); }
+  const box = (b, color, w, dash, label) => {
+    x.setLineDash(dash || []); x.strokeStyle = color; x.lineWidth = w; x.strokeRect(b[0] * k, b[1] * k, (b[2] - b[0]) * k, (b[3] - b[1]) * k);
+    if (label) { x.setLineDash([]); x.font = "11px system-ui"; const tw = x.measureText(label).width + 6;
+      x.fillStyle = color; x.fillRect(b[0] * k, b[1] * k - 14, tw, 14); x.fillStyle = "#0f1216"; x.fillText(label, b[0] * k + 3, b[1] * k - 3); }
+  };
+  if ($("showGT").checked) for (const g of s.gt) box(g, "rgba(201,209,219,.55)", 1, [4, 3]);
+  if ($("showRaw").checked) for (const r of s.raw) box(r, css("--raw"), 1);
+  for (const f of s.fused) box(f, f[6] ? css("--coast") : css("--fused"), f[6] ? 2.5 : 2, null,
+                               `${CLS[f[5]] || "?"} ${(f[4] * 100).toFixed(0)}${f[6] ? " · kept" : ""}`);
+  x.setLineDash([]);
+  const kept = s.fused.filter(f => f[6]).length;
+  $("camInfo").textContent = `${s.raw.length} RF-DETR boxes · ${s.fused.length} output boxes · ${kept} kept`;
+}
+
+const FOOT = [[0.7, 0.7], [4.5, 1.9], [7.5, 2.5], [11, 2.6], [2.1, 0.8], [1.8, 0.7]];  // length, width (m) per class
+const bevLayers = { free: document.createElement("canvas"), occ: document.createElement("canvas"), fc: document.createElement("canvas") };
+function layer(cv, nx, ny, pick) {  // one pixel per BEV cell, X forward = up, Y left = left
+  cv.width = ny; cv.height = nx; const g = cv.getContext("2d"); const im = g.createImageData(ny, nx);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const a = pick(i * ny + j); if (!a) continue;
+    const o = 4 * ((nx - 1 - i) * ny + (ny - 1 - j)); im.data[o] = a[0]; im.data[o + 1] = a[1]; im.data[o + 2] = a[2]; im.data[o + 3] = a[3];
+  }
+  g.putImageData(im, 0, 0); return cv;
+}
+function rrect(x, cx, cy, l, w, ang, r) {  // rounded rectangle centred at (cx, cy), long side along screen angle `ang`
+  x.save(); x.translate(cx, cy); x.rotate(ang); x.beginPath(); x.roundRect(-w / 2, -l / 2, w, l, r); x.restore();
+}
+function drawBEV(s) {
+  const c = $("bev"); const Wd = c.getBoundingClientRect().width;
+  const [x0, x1, y0, y1] = s.bev_extent; const xb = x0 - 6;  // a little room behind the camera for the ego car
+  const Hd = Math.min(Wd * (x1 - xb) / (y1 - y0), 540);
+  const [x, W, H] = setupCanvas(c, Hd);
+  const k = Math.min(W / (y1 - y0), H / (x1 - xb)), ox = (W - (y1 - y0) * k) / 2, oy = (H - (x1 - xb) * k) / 2;
+  const P = (X, Y) => [ox + (y1 - Y) * k, oy + (x1 - X) * k];
+  const [ex, ey] = P(0, 0);
+  // ground
+  const bg = x.createRadialGradient(ex, ey, 0, ex, ey, (x1 - xb) * k * 1.1);
+  bg.addColorStop(0, "#141b24"); bg.addColorStop(1, "#0b0f14"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  // field of view
+  const hf = (s.hfov || 1.6) / 2, R = (x1 - x0) * 1.6 * k;
+  x.save(); x.beginPath(); x.moveTo(ex, ey); x.lineTo(ex - R * Math.sin(hf), ey - R * Math.cos(hf)); x.lineTo(ex + R * Math.sin(hf), ey - R * Math.cos(hf)); x.closePath();
+  x.fillStyle = "rgba(122,167,255,.045)"; x.fill(); x.strokeStyle = "rgba(122,167,255,.22)"; x.setLineDash([2, 5]); x.lineWidth = 1; x.stroke(); x.restore();
+  // range rings
+  x.font = "11px system-ui"; x.lineWidth = 1;
+  for (let r = 10; r <= x1; r += 10) {
+    x.strokeStyle = "rgba(255,255,255,.07)"; x.beginPath(); x.arc(ex, ey, r * k, Math.PI, 2 * Math.PI); x.stroke();
+    x.fillStyle = "rgba(232,235,239,.35)"; x.fillText(`${r} m`, ex + 4, ey - r * k - 3);
+  }
+  // cells: free space, occupancy (glowing) and the t+1 forecast, upsampled smoothly
+  const { nx, ny, cells } = s.bev; const raw = atob(cells); const st = i => raw.charCodeAt(i) & 3, pf = i => (raw.charCodeAt(i) >> 2) / 15;
+  const box = [P(x1, y1)[0], P(x1, y1)[1], (y1 - y0) * k, (x1 - x0) * k];
+  x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  const cell = (x1 - x0) * k / nx;  // pixels per cell: blur about half a cell so the grid reads as a surface
+  x.filter = `blur(${(0.6 * cell).toFixed(1)}px)`;
+  x.globalAlpha = .9; x.drawImage(layer(bevLayers.free, nx, ny, i => st(i) === 1 && [52, 96, 140, 130]), ...box);
+  x.globalAlpha = 1; x.globalCompositeOperation = "lighter";
+  x.drawImage(layer(bevLayers.fc, nx, ny, i => { const p = pf(i); return st(i) !== 2 && p > .5 && [176, 108, 255, Math.round(150 * (p - .5) / .5)]; }), ...box);
+  x.filter = `blur(${(0.25 * cell).toFixed(1)}px)`;
+  x.globalCompositeOperation = "source-over"; x.shadowColor = "rgba(255,236,210,.8)"; x.shadowBlur = 10;
+  x.drawImage(layer(bevLayers.occ, nx, ny, i => st(i) === 2 && [246, 238, 226, 235]), ...box); x.filter = "none"; x.restore();
+  // ego car
+  x.save(); x.fillStyle = "#e8ebef"; rrect(x, ex, ey + 2.25 * k, 4.5 * k, 1.9 * k, 0, 4); x.fill();
+  x.fillStyle = "#0b0f14"; rrect(x, ex, ey + 1.2 * k, 1.0 * k, 1.5 * k, 0, 2); x.fill(); x.restore();
+  // objects: footprint by class, heading from the predicted path, existence as opacity
+  const labels = [];
+  for (const t of s.tracks) {
+    const [tid, X, Y, ex1, coasting, lab, pred, wid] = t; if (X > x1 + 2 || Y < y0 - 2 || Y > y1 + 2) continue;
+    const [px, py] = P(X, Y); const col = coasting ? css("--coast") : css("--fused");
+    let ang = 0; const last = pred[pred.length - 1];
+    if (last && Math.hypot(last[0] - X, last[1] - Y) > 0.4) { const [qx, qy] = P(last[0], last[1]); ang = Math.atan2(qx - px, -(qy - py)); }
+    const [L0, W0] = FOOT[lab] || [2, 1.5]; const w = wid ? Math.min(Math.max(wid, .5 * W0), 1.6 * W0) : W0;
+    if (pred.length) {
+      x.lineCap = "round"; let [ax, ay] = [px, py];
+      pred.forEach(([a, b], h) => { const [qx, qy] = P(a, b); x.strokeStyle = col; x.globalAlpha = .75 * (1 - h / (pred.length + 1));
+        x.lineWidth = 2.5; x.beginPath(); x.moveTo(ax, ay); x.lineTo(qx, qy); x.stroke();
+        x.beginPath(); x.arc(qx, qy, 2.2, 0, 2 * Math.PI); x.fillStyle = col; x.fill(); [ax, ay] = [qx, qy]; });
+      x.globalAlpha = 1;
+    }
+    x.globalAlpha = .35 + .65 * ex1; rrect(x, px, py, Math.max(L0 * k, 7), Math.max(w * k, 7), ang, 3);
+    x.fillStyle = col + (coasting ? "22" : "55"); x.fill(); x.strokeStyle = col; x.lineWidth = 1.8; x.setLineDash(coasting ? [4, 3] : []); x.stroke(); x.setLineDash([]);
+    x.globalAlpha = 1; x.font = "10px system-ui"; x.fillStyle = "rgba(232,235,239,.85)";
+    const txt = `${CLS[lab] || "?"} ${tid}`, tw = x.measureText(txt).width; let lx = px + Math.max(w * k, 7) / 2 + 4, ly = py + 3;
+    while (labels.some(([a, b, c]) => lx < a + c && a < lx + tw && Math.abs(ly - b) < 11)) ly += 11;  // no overlapping labels
+    labels.push([lx, ly, tw]); x.fillText(txt, lx, ly);
+  }
+  $("bevInfo").textContent = `${s.tracks.length} tracked objects · ${(x1 - x0)}×${(y1 - y0)} m`;
+}
+
+function drawBrain(s) {
+  const c = $("brain"); const b = s.brain;
+  if (!b) { setupCanvas(c, 40)[0].fillText("", 0, 0); $("brainInfo").textContent = "this method has no world model"; $("trials").innerHTML = ""; return; }
+  const [x, W] = setupCanvas(c, 136); const K = b.genome.length; const gap = 10; const bw = (W - gap * (K + 1)) / K; const top = 42, bh = 46;
+  const cx = k => gap + k * (bw + gap) + bw / 2;
+  // residual stream
+  x.strokeStyle = "#3a4250"; x.lineWidth = 2; x.beginPath(); x.moveTo(4, top + bh + 26); x.lineTo(W - 4, top + bh + 26); x.stroke();
+  x.fillStyle = css("--quiet"); x.font = "11px system-ui"; x.fillText("residual stream", 6, top + bh + 40);
+  const trialSlots = new Set((b.trials || []).map(t => t.slot));
+  b.genome.forEach((g, k) => {
+    const [name, col] = OPS[g.op] || [g.op, "#888"]; const X = gap + k * (bw + gap);
+    x.fillStyle = col + "33"; x.strokeStyle = col; x.lineWidth = trialSlots.has(k) ? 2.5 : 1.5;
+    x.beginPath(); x.roundRect(X, top, bw, bh, 7); x.fill(); x.stroke();
+    x.fillStyle = css("--ink"); x.font = "600 11px system-ui"; x.textAlign = "center";
+    x.fillText(`slot ${k}`, X + bw / 2, top + 15); x.font = "11px system-ui"; x.fillText(name, X + bw / 2, top + 31, bw - 6);
+    x.fillStyle = "#222832"; x.fillRect(X + 6, top + bh - 8, bw - 12, 3); x.fillStyle = col; x.fillRect(X + 6, top + bh - 8, (bw - 12) * g.mask, 3);
+    x.strokeStyle = "#3a4250"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X + bw / 2, top + bh); x.lineTo(X + bw / 2, top + bh + 26); x.stroke();
+    if (g.src !== k) {  // reads from an earlier point of the stream
+      const sx = g.src === 0 ? 8 : cx(g.src - 1) + bw / 2 + gap / 2; const ex = X + bw / 2;
+      x.strokeStyle = col; x.lineWidth = 1.5; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(sx, top + bh + 26);
+      x.bezierCurveTo(sx, 2, ex, 2, ex, top); x.stroke(); x.setLineDash([]);
+    }
+    x.textAlign = "start";
+  });
+  $("brainInfo").textContent = `${(b.budget / 1e6).toFixed(2)}M params (fixed) · accepted ${b.accepted} · rejected ${b.rejected} · rolled back ${b.rolled_back}`;
+  $("trials").innerHTML = (b.trials || []).map(t => {
+    const [name] = OPS[t.op] || [t.op]; const p = Math.min(1, t.frames / t.window);
+    const gc = t.gain > 0 ? css("--fused") : css("--bad");
+    return `<div class="trial"><div>${t.rollback ? "↩︎ " : ""}<b>slot ${t.slot}</b> · ${KIND[t.kind] || t.kind}: ${name}${t.src !== t.slot ? ` ← h${t.src}` : ""}${t.mask < 1 ? ` · mask ${(t.mask * 100).toFixed(0)}%` : ""}</div>
+      <div class="bar"><i style="width:${(100 * p).toFixed(0)}%"></i></div><div style="color:${gc};text-align:right">${t.gain > 0 ? "+" : ""}${(100 * t.gain).toFixed(1)}%</div></div>`;
+  }).join("") || `<div class="chip" style="padding:4px 0">no shadow variant running</div>`;
+}
+
+function drawSpark() {
+  const c = $("spark"); const [x, W, H] = setupCanvas(c, 150); const L = hist.learn.slice(-400);
+  x.font = "11px system-ui";
+  if (!L.length) { x.fillStyle = css("--quiet"); x.fillText("no learning data (this method does not learn at test time)", 4, 16); return; }
+  const rowH = H / SERIES.length;
+  SERIES.forEach(([k, name, col], r) => {
+    const v = L.map(e => e[k]).filter(a => a != null);
+    if (!v.length) return;
+    const lo = Math.min(...v), hi = Math.max(...v), y0 = r * rowH;
+    x.strokeStyle = col; x.lineWidth = 1.2; x.beginPath();
+    L.forEach((e, i) => { const a = e[k]; if (a == null) return; const px = 110 + (W - 170) * i / Math.max(1, L.length - 1);
+      const py = y0 + rowH - 4 - (rowH - 8) * (hi > lo ? (a - lo) / (hi - lo) : .5); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+    x.stroke(); x.fillStyle = css("--quiet"); x.fillText(name, 4, y0 + rowH / 2 + 4);
+    x.fillStyle = col; x.fillText((v[v.length - 1]).toFixed(3), W - 54, y0 + rowH / 2 + 4);
+  });
+  const pz = L.map(e => e.paused); x.fillStyle = "rgba(255,209,102,.12)";
+  pz.forEach((p, i) => { if (p) { const px = 110 + (W - 170) * i / Math.max(1, L.length - 1); x.fillRect(px - 1, 0, 2, H); } });
+}
+
+function drawMaps() {
+  const c = $("maps"); const [x, W, H] = setupCanvas(c, 110); const M = hist.maps.slice(-16);
+  x.font = "11px system-ui"; x.fillStyle = css("--quiet");
+  if (!M.length) { x.fillText("mAP per 100-frame window will appear here", 4, 16); return; }
+  const top = Math.max(0.05, ...M.map(m => Math.max(m.raw || 0, m.fused || 0)));
+  const gw = (W - 10) / M.length;
+  M.forEach((m, i) => {
+    const X = 5 + i * gw, h = v => (H - 34) * (v || 0) / top;
+    x.fillStyle = css("--raw"); x.fillRect(X + 3, H - 22 - h(m.raw), gw / 2 - 4, h(m.raw));
+    x.fillStyle = css("--fused"); x.fillRect(X + gw / 2, H - 22 - h(m.fused), gw / 2 - 4, h(m.fused));
+    x.fillStyle = css("--quiet"); x.save(); x.translate(X + 3, H - 6); x.fillText((m.domain || "").replace("/", " "), 0, 0, gw - 4); x.restore();
+  });
+  x.fillStyle = css("--quiet"); x.fillText("mAP per 100 frames: blue = RF-DETR, green = output", 4, 12);
+}
+
+function logEvents(s) {
+  for (const e of s.events || []) {
+    let txt = null, toast = null;
+    if (e.type === "evolution") {
+      const g = e.rel_gain != null ? ` (${e.rel_gain > 0 ? "+" : ""}${(100 * e.rel_gain).toFixed(1)}%)` : "";
+      const map = { accept: "variant accepted", reject: "variant rejected", guard_reject: "variant blocked by guards", rollback: "rolled back to old structure", keep: "new structure kept" };
+      txt = `<b>${map[e.decision] || e.decision}</b> · slot ${e.slot} · ${KIND[e.mutation] || e.mutation}${g}`;
+      if (["accept", "rollback"].includes(e.decision)) toast = txt;
+    } else if (e.type === "guard" && e.action && e.action !== "pass") {
+      txt = `<b>guards:</b> ${e.action.startsWith("recover") ? "reloaded the source model" : "learning paused"} (worse than source by ${(100 * (e.ratio - 1)).toFixed(0)}%)`; toast = txt;
+    }
+    if (txt) { hist.events.unshift(`<div>frame ${s.t} · ${txt}</div>`); if (toast) showToast(toast); }
+  }
+  $("log").innerHTML = hist.events.slice(0, 80).join("") || `<div>no evolution or guard events yet</div>`;
+}
+function showToast(h) { const t = $("toast"); t.innerHTML = h; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 3500); }
+
+function absorb(s) {  // statistics that accumulate (works for full and backlog snapshots)
+  if (s.learn) hist.learn.push(s.learn);
+  if (s.map && (!hist.maps.length || hist.maps[hist.maps.length - 1].frame !== s.map.frame)) hist.maps.push(s.map);
+  if (hist.learn.length > 2000) hist.learn.splice(0, hist.learn.length - 2000);
+}
+
+function render(s) {
+  if (!document.getElementById("cam")) mount();
+  cur = s;
+  $("domain").textContent = s.domain; $("frame").textContent = `${s.t} (${s.seq.slice(0, 14)} #${s.frame})`; $("method").textContent = s.method;
+  img.onload = () => { if (cur === s) drawCam(s); }; img.src = s.img; drawCam(s); drawBEV(s); drawBrain(s); drawSpark(); drawMaps();
+  const m = s.map; $("kMapF").textContent = m ? fmt(m.fused) : "–"; $("kMapR").textContent = m ? fmt(m.raw) : "–";
+  $("kRec").textContent = s.recovered_total;
+  const g = s.guard, paused = s.learn && s.learn.paused;
+  $("kGuard").innerHTML = s.learn ? `<span class="light" style="background:${paused ? css("--warn") : css("--fused")}"></span>${paused ? "paused" : "learning"}` : "–";
+  $("learnInfo").textContent = s.learn ? `lr ${s.learn.lr?.toExponential(1)} · memory ${s.learn.memory} · ${s.timing.learning_sync ?? "–"} ms learning` + (g ? ` · last check: ${g.action.split(" ")[0]}` : "") : "";
+  logEvents(s);
+}
+
+// ---------------------------------------------------------------- live mode
+async function startLive(back) {
+  mode = "live"; mount(); $("mode").textContent = "LIVE"; $("mode").className = "badge live";
+  for (const s of back.history) { absorb(s); for (const e of s.events || []) logEvents({ t: s.t, events: [e] }); }
+  $("speed").value = back.control.fps || 30; $("speedVal").textContent = back.control.fps || "max";
+  setPlay(!back.control.paused, false);
+  const es = new EventSource("stream");
+  es.onmessage = ev => { const s = JSON.parse(ev.data); absorb(s); render(s); };
+  es.onerror = () => { $("mode").textContent = "DISCONNECTED"; $("mode").className = "badge"; };
+  es.onopen = () => { $("mode").textContent = "LIVE"; $("mode").className = "badge live"; };
+}
+function control(q) { if (mode === "live") fetch("control?" + q).catch(() => {}); }
+
+// ---------------------------------------------------------------- replay mode
+async function startReplay(text) {
+  mode = "replay"; mount(); $("mode").textContent = "REPLAY"; $("mode").className = "badge replay";
+  frames = text.split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
+  $("scrub").style.display = ""; $("scrub").max = frames.length - 1; $("speedLabel").textContent = "playback speed";
+  const marks = []; let prev = null;
+  frames.forEach((f, i) => { if (f.domain !== prev) { marks.push([i, f.domain]); prev = f.domain; }
+    for (const e of f.events || []) if ((e.type === "evolution" && ["accept", "rollback"].includes(e.decision)) ||
+      (e.type === "guard" && e.action && e.action.startsWith("recover"))) marks.push([i, e.type === "guard" ? "recovery" : e.decision === "accept" ? "variant accepted" : "rollback"]); });
+  const ch = $("chapters"); ch.style.display = "inline-flex";
+  ch.innerHTML = marks.map(([i, n]) => `<button data-i="${i}" title="frame ${i + 1}">${n}</button>`).join("");
+  ch.onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i != null) { seek(Math.max(0, +i - 5)); setPlay(true, false); } };
+  idx = 0; setPlay(true, false); tick();
+}
+function seek(i) {  // rebuild accumulated statistics up to frame i
+  hist.learn = []; hist.maps = []; hist.events = [];
+  for (let j = 0; j <= i; j++) { absorb(frames[j]); if (j < i) logEvents({ t: frames[j].t, events: frames[j].events }); }
+  idx = i; render(frames[i]); $("scrub").value = i;
+}
+function tick() {
+  clearTimeout(playTimer);
+  if (mode !== "replay" || !playing) return;
+  if (idx < frames.length) { const s = frames[idx]; absorb(s); render(s); $("scrub").value = idx; idx++; }
+  if (idx >= frames.length) { setPlay(false, false); return; }
+  playTimer = setTimeout(tick, 1000 / +$("speed").value);
+}
+
+function setPlay(p, send = true) {
+  playing = p; $("play").textContent = p ? "⏸ Pause" : "▶ Play";
+  if (send) control(p ? "cmd=resume" : "cmd=pause");
+  if (mode === "replay" && p) { if (idx >= frames.length) seek(0); tick(); }
+}
+$("play").onclick = () => setPlay(!playing);
+$("step").onclick = () => { if (mode === "live") control("cmd=step"); else if (idx < frames.length) { setPlay(false, false); const s = frames[idx++]; absorb(s); render(s); } };
+$("speed").oninput = e => { $("speedVal").textContent = e.target.value; if (mode === "live") control("fps=" + e.target.value); };
+$("scrub").oninput = e => { setPlay(false, false); seek(+e.target.value); };
+for (const id of ["showGT", "showRaw"]) $(id).onchange = () => cur && drawCam(cur);
+addEventListener("resize", () => cur && render(cur));
+
+(async () => {
+  try { const r = await fetch("backlog", { cache: "no-store" });
+        if (r.ok && (r.headers.get("content-type") || "").includes("json")) return startLive(await r.json()); } catch (e) {}
+  for (const f of ["replay.jsonl", "replay.txt"]) {  // .txt: for static hosts that do not serve .jsonl
+    try { const r = await fetch(f); if (r.ok) { const t = await r.text(); if (t.trimStart().startsWith("{")) return startReplay(t); } } catch (e) {}
+  }
+  $("empty").textContent = "No live stream (/stream) or recording (replay.jsonl) found.";
+})();
+</script>
+</body>
+</html>

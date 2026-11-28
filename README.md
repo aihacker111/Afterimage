@@ -50,8 +50,9 @@ Vì hai mô hình này đóng băng, world model không thể tự sửa đáp �
 | `wmctta/pretrain.py` | Huấn luyện ban đầu bằng đúng đường học lúc chạy, không nhãn. |
 | `wmctta/metrics.py`, `run.py` | mAP kiểu COCO của hộp đầu ra và của RF-DETR đứng một mình; IoU dự báo bản đồ với mốc "thế giới đứng yên". |
 | `wmctta/data/` | Thế giới giả lập với thời tiết đổi liên tục; bộ đọc SHIFT. |
-| `scripts/` | `download.py` (SHIFT + trọng số), `pretrain.py`, `run_online.py`, `compare.py`, `check_shift_poses.py`. |
-| `tests/` | 46 bài kiểm thử. |
+| `wmctta/viz/` | Xem hệ thống học theo thời gian thực: `telemetry.py` (gói mỗi khung thành JSON), `server.py` (máy chủ web nhỏ, luồng SSE, nút dừng/chạy), `viewer.html` (trang xem). |
+| `scripts/` | `download.py` (SHIFT + trọng số), `pretrain.py`, `run_online.py`, `live.py` (xem trực tiếp), `compare.py`, `check_shift_poses.py`. |
+| `tests/` | 49 bài kiểm thử. |
 
 ## Ngân sách world model (bộ cấu hình `paper`)
 
@@ -186,6 +187,33 @@ Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của b�
 
 - Nhãn và độ sâu thật của SHIFT chỉ dùng để chấm: `--depth-root` chỉ phục vụ việc đánh giá dự báo bản đồ.
 - `--set section.key=value` ghi đè mọi tham số, ví dụ `'online.sync=false'` để chạy đường học nền, hoặc `'online.horizons=[1,2,3]'` để học thêm các tầm dài.
+
+## Xem trực tiếp lúc hệ thống học
+
+`scripts/live.py` chạy đúng vòng lặp của `run_online.py` (phương pháp `ours`, có học và tiến hóa) và mở một trang web cập nhật từng khung:
+
+- **Camera:** hộp RF-DETR (xanh dương mảnh), hộp đầu ra sau khi gộp (xanh lá), hộp được world model giữ lại khi RF-DETR bỏ sót (cam), nhãn thật nét đứt (chỉ để xem, không đi vào việc học).
+- **Bản đồ BEV:** chiếm chỗ/trống từ độ sâu, dự báo t+1 (tím), các vật đang theo dõi với đường đi dự đoán.
+- **Bộ não:** 8 ô của lõi chung với toán tử, nguồn đọc và mặt nạ hiện tại; các biến thể đang chạy bóng, tiến độ và mức lợi; số lần nhận / loại / quay lại.
+- **Nhịp học:** các thành phần loss, độ bất ngờ, mAP theo cửa sổ 100 khung (RF-DETR so với đầu ra), số vật giữ lại đúng, trạng thái rào chắn, nhật ký sự kiện.
+
+```bash
+# Trên máy chủ GPU
+python scripts/live.py --ckpt runs/src_shift/world_model.pt --data shift \
+    --shift-dir data/shift/discrete/videos/val/front --downloads data/downloads.json \
+    --per-domain 3 --set 'device="cuda"' --record runs/live/replay.jsonl
+
+# Trên máy của bạn: mở đường hầm SSH, rồi vào http://localhost:8000
+ssh -N -L 8000:localhost:8000 hung@<địa chỉ máy chủ>
+
+# Không có GPU: thế giới giả lập, chạy ngay trên CPU
+python scripts/live.py --ckpt runs/src/world_model.pt
+```
+
+- Nút trên trang: tạm dừng / chạy tiếp, chạy từng khung, chỉnh số khung mỗi giây (`--fps 0` = nhanh nhất có thể).
+- Máy chủ chỉ nghe ở `127.0.0.1`. `--host 0.0.0.0` mở trang cho cả mạng nội bộ, **không có mật khẩu**.
+- `--record file.jsonl` ghi mọi khung. Đặt file đó cạnh `viewer.html` dưới tên `replay.jsonl`, trang sẽ tự chuyển sang chế độ phát lại (có thanh tua), dùng được trên bất kỳ máy chủ web tĩnh nào, ví dụ `python -m http.server`.
+- Ảnh gửi lên trang được thu nhỏ (`--img-width 384`); `--bev-step 2` và `--jpeg-quality 55` làm bản ghi nhẹ hơn.
 
 ## Giới hạn
 
