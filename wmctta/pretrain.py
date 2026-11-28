@@ -74,7 +74,7 @@ def pretrain(cfg: Config, make_stream, out_dir: str, log=print, init: WorldModel
     torch.manual_seed(cfg.seed)
     os.makedirs(out_dir, exist_ok=True)
     cfg = cfg.override(['online.method="fixed"'])
-    wm = init or WorldModel(cfg)
+    wm = (init or WorldModel(cfg)).to(cfg.device)  # the world model and its learning run on cfg.device
     learner = WorldModelLearner(cfg, wm, evolution=False, pretrain=True)
     if experts is None:
         log(json.dumps({"status": "loading experts (RF-DETR, depth)", "device": cfg.device}))
@@ -90,20 +90,25 @@ def pretrain(cfg: Config, make_stream, out_dir: str, log=print, init: WorldModel
             log(msg, echo=bar.write)
         else:
             log(msg)
-    n, k, run, t0 = 0, 0, {}, time.time()
+    n, k, run, ms, t0 = 0, 0, {}, {}, time.time()
     while n < pc.frames:
         for frame, _ in make_stream(k):
             learner.set_lr(cosine_lr(n, pc.frames, pc.lr))
-            agent.step(frame)
+            tm = agent.step(frame).timings_ms
+            for name, v in tm.items():
+                ms[name] = 0.9 * ms.get(name, v) + 0.1 * v
             for name, v in learner.last.items():
                 if isinstance(v, float):
                     run[name] = 0.98 * run.get(name, v) + 0.02 * v
             n += 1
-            bar.update({"loss": f"{run['loss']:.3f}" if "loss" in run else "-", "lr": f"{learner.lr:.1e}", "seq": k})
+            bar.update({"loss": f"{run['loss']:.3f}" if "loss" in run else "-", "lr": f"{learner.lr:.1e}", "seq": k,
+                        "ms": "/".join(f"{ms.get(a, 0):.0f}" for a in ("experts", "system", "learning_sync"))})
             if n % pc.log_every == 0 or n == pc.frames:
                 keep = ("loss", "occ", "motion", "exist", "latent", "var")
                 bar_log(json.dumps({"frame": n, "seq": k, "lr": round(learner.lr, 6),
                                     "elapsed_s": round(time.time() - t0, 1),
+                                    "ms_experts_system_learn": [round(ms.get(a, 0)) for a in
+                                                                ("experts", "system", "learning_sync")],
                                     **{a: round(b, 4) for a, b in run.items() if a in keep}}))
             if n % pc.ckpt_every == 0 or n == pc.frames:
                 torch.save(learner.ema.checkpoint(), os.path.join(out_dir, "world_model.pt"))

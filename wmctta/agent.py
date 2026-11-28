@@ -150,14 +150,15 @@ class Agent:
                 counts = point_counts(depth[None], Kd, self.grid)[0]
                 raster = build_raster(occ, obs, counts, det, lifted, self.grid, cfg.num_classes)
                 feats, mask, tids, pos = self.tracker.features(cfg.num_classes)
-                ego = frame.ego_prev.view(1, 3)
+                d = self.device  # world model on the GPU; geometry and tracking stay on the CPU
+                ego = frame.ego_prev.view(1, 3).to(d)
                 with self.lock:
-                    out = self.hot.step(raster[None], feats[None], mask[None], self.S_hot, ego)
+                    out = self.hot.step(raster[None].to(d), feats[None].to(d), mask[None].to(d), self.S_hot, ego)
                 self.S_hot = out.state
                 n = len(tids)
-                pred = pos[:n, None, :] + out.track_delta[0, :n]
-                self.tracker.set_predictions(tids, pred, torch.sigmoid(out.track_exist[0, :n]))
-                forecast = torch.sigmoid(out.fc_logits[0])
+                pred = pos[:n, None, :] + out.track_delta[0, :n].float().cpu()
+                self.tracker.set_predictions(tids, pred, torch.sigmoid(out.track_exist[0, :n]).float().cpu())
+                forecast = torch.sigmoid(out.fc_logits[0]).float().cpu()
                 cache = FrameCache(raster, feats, mask, tids, pos, frame.ego_prev.clone(), occ, obs,
                                    dict(info.obs), set(info.free), frame.index, frame.seq)
             else:

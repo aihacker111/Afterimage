@@ -121,6 +121,7 @@ class WorldModelLearner(BaseLearner):
         self.evo = ShadowEvolution(cfg.evo, cfg.core, cfg.seed) if (evolution and cfg.evo.enabled and not pretrain) else None
         self.loss_fn = self._loss
         self.n_tokens = self.online.n_tokens()
+        self.device = next(self.online.parameters()).device  # the frame caches stay on the CPU
         self.paused_until = -1
         self._reset_chains()
 
@@ -174,10 +175,11 @@ class WorldModelLearner(BaseLearner):
         oc, fc = self.cfg.online, self.cfg.forecast
         out = wm.step(b["raster"], b["tracks"], b["tmask"], b["state"], b["ego_prev"], genome=genome, banks=banks)
         B, M = b["tmask"].shape
-        ar = torch.arange(B)
+        dev = b["tmask"].device
+        ar = torch.arange(B, device=dev)
         hi = b["h"] - 1
         l_occ = occupancy_loss(out.fc_logits[ar, hi], b["occ"], b["occ_mask"], fc.pos_weight)
-        delta = out.track_delta[ar[:, None], torch.arange(M)[None, :], hi[:, None]]  # (B,M,2)
+        delta = out.track_delta[ar[:, None], torch.arange(M, device=dev)[None, :], hi[:, None]]  # (B,M,2)
         l_mot = motion_loss(delta, b["mot_tgt"], b["mot_mask"])
         l_ex = existence_loss(out.track_exist, b["ex_tgt"], b["ex_mask"])
         pred = wm.predict_latent(out.z_grid, out.state, b["ego_next"])
@@ -222,7 +224,7 @@ class WorldModelLearner(BaseLearner):
         if state is None:
             state = self.online.core.state_init.detach().unsqueeze(0)
         ng = src["lat"].shape[0]
-        return {
+        sample = {
             "raster": c.raster, "tracks": c.tracks, "tmask": c.track_mask, "state": state[0],
             "ego_prev": c.ego_prev, "ego_next": t.ego_prev if h == 1 else torch.zeros(3),
             "h": torch.tensor(h), "occ": occ[0], "occ_mask": occ_mask[0],
@@ -230,14 +232,16 @@ class WorldModelLearner(BaseLearner):
             "lat_tgt": tgt["lat"] if h == 1 else torch.zeros(ng, tgt["lat"].shape[-1]),
             "lat_mask": torch.tensor(h == 1),
         }
+        return {k: v.to(self.device) for k, v in sample.items()}
 
     # ------------------------------------------------------------------ main entry
     def observe(self, c: FrameCache) -> list[dict]:
         if self.history and (c.seq != self.history[-1]["c"].seq or c.index != self.history[-1]["c"].index + 1):
             self._reset_chains()
+        d = self.device
         with torch.no_grad():
-            e = self.ema.step(c.raster[None], c.tracks[None], c.track_mask[None], self.S_ema, c.ego_prev[None],
-                              heads=False)
+            e = self.ema.step(c.raster[None].to(d), c.tracks[None].to(d), c.track_mask[None].to(d), self.S_ema,
+                              c.ego_prev[None].to(d), heads=False)
         self.S_ema = e.state
         self.history.append({"c": c, "S_in": None, "lat": e.z_grid[0]})
         if len(self.history) < 2:
