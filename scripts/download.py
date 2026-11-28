@@ -47,12 +47,17 @@ def shift_view_dirs(root: str, shift: str, framerate: str, splits: list[str], vi
     return [os.path.join(root, "continuous", framerate, length, s, view) for s in splits]
 
 
-def fetch_official_downloader(cache_dir: str) -> str:
+def fetch_official_downloader(cache_dir: str, base_url: str | None = None) -> str:
     os.makedirs(cache_dir, exist_ok=True)
     path = os.path.join(cache_dir, "shift_download.py")
     if not os.path.exists(path):
         print(f"fetching {SHIFT_DOWNLOADER}")
         urllib.request.urlretrieve(SHIFT_DOWNLOADER, path)
+    if base_url:  # file server moved or mirrored: point the official script at it
+        src = open(path).read()
+        lines = [f'BASE_URL = "{base_url.rstrip("/")}/"' if ln.startswith("BASE_URL =") else ln
+                 for ln in src.splitlines()]
+        open(path, "w").write("\n".join(lines) + "\n")
     try:
         import tqdm  # noqa: F401  (the official script needs it)
     except ImportError:
@@ -94,10 +99,32 @@ def decompress_video_tar(tar_path: str, view: str, out_dir: str | None = None) -
     return out_dir
 
 
+def check_host(url: str) -> None:
+    """Fail early and clearly when the SHIFT file server cannot be reached."""
+    import socket
+    from urllib.parse import urlparse
+
+    host = urlparse(url).hostname
+    try:
+        socket.getaddrinfo(host, 443)
+    except socket.gaierror as e:
+        raise SystemExit(
+            f"Cannot resolve {host} ({e}).\n"
+            f"  1) Test on this machine: nslookup {host}   and   nslookup {host} 8.8.8.8\n"
+            f"     If only the second works, your DNS/proxy blocks it: fix DNS or set https_proxy.\n"
+            f"  2) If neither works, the server may have moved: open https://www.vis.xyz/shift/download/ ,\n"
+            f"     follow its file-server link, and rerun with --base-url <that address>.\n"
+            f"  3) Or download the files in a browser into <root>/<shift>/<framerate>/<split>/<view>/\n"
+            f"     and rerun with --skip-fetch (decompression and indexing only).") from None
+
+
 def download_shift(root: str, shift: str, framerate: str, splits: list[str], view: str, groups: list[str],
-                   skip_fetch: bool = False) -> dict:
+                   skip_fetch: bool = False, base_url: str | None = None) -> dict:
     if not skip_fetch:
-        script = fetch_official_downloader(os.path.join(root, ".cache"))
+        script = fetch_official_downloader(os.path.join(root, ".cache"), base_url)
+        for ln in open(script):
+            if ln.startswith("BASE_URL ="):
+                check_host(ln.split("=", 1)[1].strip().strip('"').strip("'"))
         cmd = [sys.executable, script, "--view", f"[{view}]", "--group", "[" + ", ".join(groups) + "]",
                "--split", "[" + ", ".join(splits) + "]", "--framerate", f"[{framerate}]", "--shift", shift, root]
         print(" ".join(cmd), flush=True)
@@ -113,7 +140,8 @@ def download_shift(root: str, shift: str, framerate: str, splits: list[str], vie
         try:
             out[f"{shift}/{framerate}/{split}/{view}"] = {"dir": d, **resolve_shift_dir(d)}
         except FileNotFoundError as e:
-            print(f"WARNING: {e}")
+            raise SystemExit(f"SHIFT files missing after download: {e}\n"
+                             f"Check the downloader errors above (network, disk space, --base-url).") from None
     return out
 
 
@@ -167,6 +195,7 @@ def main():
     ap.add_argument("--view", default="front")
     ap.add_argument("--groups", default="[img, det_2d, depth]")
     ap.add_argument("--skip-fetch", action="store_true", help="only decompress/index what is already on disk")
+    ap.add_argument("--base-url", default=None, help="SHIFT file server, if it moved (default: the official one)")
     ap.add_argument("--size", default="medium", help="RF-DETR size")
     ap.add_argument("--model", default="depth-anything/DA3METRIC-LARGE", help="Depth Anything 3 model id")
     ap.add_argument("--out", default=None, help="weights folder (default <root>/weights)")
@@ -183,7 +212,7 @@ def main():
                 [("discrete", _list(args.split or "[train]")), ("continuous/1x", _list(args.split or "[val]"))])
         for shift, splits in jobs:
             manifest["shift"].update(download_shift(shift_root, shift, args.framerate, splits, args.view, groups,
-                                                    args.skip_fetch))
+                                                    args.skip_fetch, args.base_url))
     sets = {s.split("=")[0]: s for s in manifest.get("set", [])}
     if args.what in ("rfdetr", "all"):
         p = download_rfdetr(args.size, weights)

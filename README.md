@@ -176,7 +176,11 @@ python scripts/run_online.py --ckpt runs/src_shift/world_model.pt --data shift \
 3. **Tải trọng số RF-DETR** bằng chính gói `rfdetr`, và **trọng số Depth Anything 3** (`DA3METRIC-LARGE`) bằng `huggingface_hub`.
 4. **Ghi `data/downloads.json`** gồm đường dẫn từng phần và các tham số `--set` trỏ tới trọng số; `--downloads` đọc lại file này.
 
-Từng phần chạy riêng được: `download.py shift | rfdetr | da3`, với `--shift`, `--split`, `--framerate`, `--size`, `--model`. Khi huấn luyện ban đầu, `pretrain.py` tự chọn các chuỗi bắt đầu bằng trời quang, ban ngày (`--select clear/daytime`). Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của bộ dữ liệu.
+Từng phần chạy riêng được: `download.py shift | rfdetr | da3`, với `--shift`, `--split`, `--framerate`, `--size`, `--model`.
+
+Nếu máy không phân giải được máy chủ của SHIFT (`dl.cv.ethz.ch`), script dừng ngay và in các lệnh `nslookup` để kiểm tra. Có hai cách xử lý tiếp:
+- máy chủ đổi địa chỉ: dùng `--base-url <địa chỉ mới>`;
+- tải tay bằng trình duyệt vào `data/shift/<shift>/<framerate>/<split>/<view>/`: dùng `--skip-fetch` để chỉ giải nén và ghi `downloads.json`. Khi huấn luyện ban đầu, `pretrain.py` tự chọn các chuỗi bắt đầu bằng trời quang, ban ngày (`--select clear/daytime`). Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của bộ dữ liệu.
 
 - Nhãn và độ sâu thật của SHIFT chỉ dùng để chấm: `--depth-root` chỉ phục vụ việc đánh giá dự báo bản đồ.
 - `--set section.key=value` ghi đè mọi tham số, ví dụ `'online.sync=false'` để chạy đường học nền, hoặc `'online.horizons=[1,2,3]'` để học thêm các tầm dài.
