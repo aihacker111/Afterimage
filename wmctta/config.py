@@ -36,6 +36,9 @@ class ExpertsCfg:
     da3_metric_scale: bool = True  # DA3METRIC: metres = focal * output / 300 (README FAQ)
     depth_stride: int = 4  # depth map resolution = image / stride
     max_depth: float = 80.0  # sky and beyond are clamped here
+    # bottom share of the image covered by the ego car's own hood (SHIFT front camera: ~6%).
+    # Boxes inside that band are dropped and its depth is ignored, so the hood is not seen as an obstacle.
+    hood_frac: float = 0.0
 
 
 @dataclass
@@ -50,7 +53,7 @@ class BEVCfg:
     z_max: float = 2.5  # points above this height are ignored
     max_range: float = 60.0  # must stay below experts.max_depth
     flying_tol: float = 0.1  # drop pixels interpolated between foreground and background
-    free_samples: int = 24  # ray-carving samples per depth pixel
+    free_samples: int = 24  # unused (kept so older checkpoints load): free space is carved per image column
 
     @property
     def nx(self) -> int:
@@ -68,7 +71,16 @@ class TrackCfg:
     gate_m: float = 3.0  # association gate in BEV (m), scaled up with range
     gate_per_m: float = 0.05
     max_misses: int = 8  # frames a track may coast before it is dropped
+    # one object, one track: the detector often fires several overlapping boxes on one object
+    birth_iou: float = 0.5  # no new track from a box overlapping an existing track's box this much
+    birth_sep_m: float = 1.5  # ... or lying this close to it in BEV
+    merge_iou: float = 0.6  # two tracks this overlapping and this close are merged (the newer one goes)
+    merge_m: float = 1.5
     pos_score: float = 0.5  # detections above this are confident evidence (existence = 1)
+    # position filter: pos = predicted + alpha * (measured - predicted). Depth of small far objects
+    # jitters by metres from frame to frame; 1.0 = no filtering. Learning targets stay unfiltered.
+    pos_alpha: float = 0.7  # confident detections
+    pos_alpha_weak: float = 0.4  # detections below pos_score
     # fusion
     boost: float = 0.5  # matched detection: s' = 1 - (1 - s)(1 - boost * existence)
     min_age: int = 2  # tracks younger than this neither boost nor coast

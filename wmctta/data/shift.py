@@ -41,6 +41,9 @@ DEFAULT_K = (640.0, 640.0, 640.0, 400.0)  # 90 degree HFOV front camera
 WEATHER_ORDER = ("clear", "cloudy", "overcast", "rainy", "foggy")
 TIME_ORDER = ("daytime", "dawn/dusk", "night")
 KEEP_FRAME_KEYS = ("name", "videoName", "frameIndex", "attributes", "intrinsics", "extrinsics")
+# Settings every SHIFT run needs, applied before downloads.json and --set (which can override them).
+# The front camera sees the ego car's hood along the bottom ~6% of the image.
+SHIFT_SETTINGS = ["experts.hood_frac=0.06"]
 
 
 # ----------------------------------------------------------------------------- annotations

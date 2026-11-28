@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 import torch
 
 from .config import Config
-from .experts import Detections, build_experts
+from .experts import Detections, build_experts, drop_hood_boxes, mask_hood_depth
 from .frame import Frame
 from .geometry import BEVGrid, occupancy_from_depth, point_counts, scale_intrinsics
 from .learners import BaseLearner, FrameCache, build_learner
@@ -130,8 +130,8 @@ class Agent:
         else:
             self.tracker.advance(frame.ego_prev)
         t0 = time.perf_counter()
-        det = self.detector(frame)
-        depth = self.depth_expert(frame)
+        det = drop_hood_boxes(self.detector(frame), cfg.experts.img_h, cfg.experts.hood_frac)
+        depth = mask_hood_depth(self.depth_expert(frame), cfg.experts.hood_frac)
         t1 = time.perf_counter()
         st = cfg.experts.depth_stride
         Kd = scale_intrinsics(frame.K[None], depth.shape[-1] / cfg.experts.img_w, depth.shape[-2] / cfg.experts.img_h)

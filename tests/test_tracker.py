@@ -105,3 +105,23 @@ def test_raster_channels():
     ix, iy, _ = grid.cell_index(torch.tensor([10.0]), torch.tensor([2.0]))
     assert math.isclose(float(r[4 + 2, ix, iy]), 0.7, rel_tol=1e-6) and float(r[4 + 1].max()) == 0.0
     assert torch.equal(r[1], torch.ones_like(r[1]))  # all observed free
+
+
+def test_one_object_one_track(cfg):
+    """Several overlapping boxes on one object (car 0.9 + bus 0.6) start one track, not two."""
+    import torch
+
+    from wmctta.experts import Detections
+    from wmctta.tracker import Lifted, TrackManager
+
+    tm = TrackManager(cfg)
+    K = torch.tensor([320.0, 320.0, 320.0, 192.0])
+    occ = torch.zeros(cfg.bev.nx, cfg.bev.ny)
+    det = Detections(torch.tensor([[300., 180., 340., 210.], [302., 181., 341., 212.]]),
+                     torch.tensor([0.9, 0.6]), torch.tensor([1, 3]))
+    lifted = Lifted(torch.tensor([[20.0, 0.0], [20.4, -0.1]]), torch.tensor([[2.0, 1.5], [2.0, 1.5]]),
+                    torch.tensor([True, True]))
+    for _ in range(3):
+        tm.advance(torch.zeros(3))
+        tm.step(det, lifted, occ, occ.bool(), K)
+    assert len(tm.tracks) == 1 and tm.tracks[0].hits == 3

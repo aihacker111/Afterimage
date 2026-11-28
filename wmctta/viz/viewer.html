@@ -205,14 +205,17 @@ function drawBEV(s) {
   x.save(); x.fillStyle = "#e8ebef"; rrect(x, ex, ey + 2.25 * k, 4.5 * k, 1.9 * k, 0, 4); x.fill();
   x.fillStyle = "#0b0f14"; rrect(x, ex, ey + 1.2 * k, 1.0 * k, 1.5 * k, 0, 2); x.fill(); x.restore();
   // objects: footprint by class, heading from the predicted path, existence as opacity
+  // only established tracks: seen often enough to count (the same rule fusion uses) and not fed by weak boxes alone
+  const minHits = s.min_hits ?? 2;
+  const shown = s.tracks.filter(t => (t[8] ?? minHits) >= minHits && (t[9] ?? 1) >= 0.15);
   const labels = [];
-  for (const t of s.tracks) {
+  for (const t of shown) {
     const [tid, X, Y, ex1, coasting, lab, pred, wid] = t; if (X > x1 + 2 || Y < y0 - 2 || Y > y1 + 2) continue;
     const [px, py] = P(X, Y); const col = coasting ? css("--coast") : css("--fused");
     let ang = 0; const last = pred[pred.length - 1];
     if (last && Math.hypot(last[0] - X, last[1] - Y) > 0.4) { const [qx, qy] = P(last[0], last[1]); ang = Math.atan2(qx - px, -(qy - py)); }
     const [L0, W0] = FOOT[lab] || [2, 1.5]; const w = wid ? Math.min(Math.max(wid, .5 * W0), 1.6 * W0) : W0;
-    if (pred.length) {
+    if (pred.length && ex1 >= 0.3) {
       x.lineCap = "round"; let [ax, ay] = [px, py];
       pred.forEach(([a, b], h) => { const [qx, qy] = P(a, b); x.strokeStyle = col; x.globalAlpha = .75 * (1 - h / (pred.length + 1));
         x.lineWidth = 2.5; x.beginPath(); x.moveTo(ax, ay); x.lineTo(qx, qy); x.stroke();
@@ -226,7 +229,8 @@ function drawBEV(s) {
     while (labels.some(([a, b, c]) => lx < a + c && a < lx + tw && Math.abs(ly - b) < 11)) ly += 11;  // no overlapping labels
     labels.push([lx, ly, tw]); x.fillText(txt, lx, ly);
   }
-  $("bevInfo").textContent = `${s.tracks.length} tracked objects · ${(x1 - x0)}×${(y1 - y0)} m`;
+  const hidden = s.tracks.length - shown.length;
+  $("bevInfo").textContent = `${shown.length} tracked objects` + (hidden ? ` (+${hidden} unconfirmed, hidden)` : "") + ` · ${(x1 - x0)}×${(y1 - y0)} m`;
 }
 
 function drawBrain(s) {

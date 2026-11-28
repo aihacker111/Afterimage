@@ -142,20 +142,20 @@ def occupancy_from_depth(depth: torch.Tensor, K: torch.Tensor, grid: BEVGrid):
 
     occ = scatter(obst, X, Y)
     free = scatter(ground, X, Y)
-    # ray carving towards every ground / obstacle point, stopping one cell short of it
-    carve = ground | obst
-    r = torch.sqrt(X ** 2 + Y ** 2).clamp_min(1e-6)
-    frac_max = ((r - c.res) / r).clamp(min=0.0)  # (B,P)
-    S = c.free_samples
-    f = torch.linspace(1.0 / S, 1.0, S, device=depth.device, dtype=depth.dtype)  # (S,)
-    fs = f.view(1, 1, S) * frac_max.unsqueeze(-1)  # (B,P,S)
-    Xs = X.unsqueeze(-1) * fs
-    Ys = Y.unsqueeze(-1) * fs
-    cm = (carve & (frac_max > 0)).unsqueeze(-1).expand_as(Xs)
-    ix, iy, valid = grid.cell_index(Xs, Ys)
-    m = cm & valid
-    flat = (bidx.view(B, 1, 1).expand_as(ix) * n_cells + ix * grid.ny + iy)[m]
-    free = free | (torch.bincount(flat, minlength=B * n_cells).view(B, grid.nx, grid.ny) > 0)
+    # Free space up to the farthest ground / obstacle point of each image column, stopping one cell
+    # short of it. Every pixel of a column lies on the same BEV bearing, so this is ray carving done
+    # per column: dense at any range, without the gaps that sampling points along rays leaves.
+    w = depth.shape[-1]
+    r = torch.sqrt(X ** 2 + Y ** 2)
+    col = torch.arange(w, device=depth.device).repeat(depth.shape[-2]).expand(B, -1)  # (B,P) column of each pixel
+    reach = torch.where(ground | obst, r - c.res, torch.zeros_like(r))
+    r_free = torch.zeros(B, w, device=depth.device, dtype=depth.dtype).scatter_reduce(1, col, reach, reduce="amax")
+    Xc, Yc = grid.centers(depth.device, depth.dtype)
+    fx, cx = K[:, 0].view(B, 1, 1), K[:, 2].view(B, 1, 1)
+    u = torch.round(cx - fx * Yc / Xc.clamp_min(1e-6)).long()  # (B,nx,ny) image column of each cell
+    inside = (u >= 0) & (u < w) & (Xc > 0)
+    lim = torch.gather(r_free, 1, u.clamp(0, w - 1).view(B, -1)).view(B, grid.nx, grid.ny)
+    free = free | (inside & (torch.sqrt(Xc ** 2 + Yc ** 2) <= lim))
     free = free & ~occ
     observed = occ | free
     return occ.float(), observed

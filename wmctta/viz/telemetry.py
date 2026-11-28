@@ -99,7 +99,7 @@ class Telemetry:
             pred = t.pred.tolist() if t.pred is not None else []
             tracks.append([t.tid, round(float(t.pos[0]), 2), round(float(t.pos[1]), 2), round(t.exist_next, 3),
                            int(not t.matched_now), int(t.label), [[round(x, 2), round(y, 2)] for x, y in pred],
-                           round(float(t.size[0]), 2)])
+                           round(float(t.size[0]), 2), int(t.hits), round(float(t.quality), 3)])
         snap = {
             "t": self.n, "frame": frame.index, "seq": frame.seq, "domain": tgt.domain,
             "img": _jpeg(frame.image, self.img_width, self.quality),
@@ -109,6 +109,7 @@ class Telemetry:
             "gt": [[round(v, 1) for v in b] + [int(lab)] for b, lab in zip(tgt.boxes.tolist(), tgt.labels.tolist())],
             "bev": _bev(out.occupancy, out.observed, out.forecast[0], self.bev_step),
             "bev_extent": [cfg.bev.x_min, cfg.bev.x_max, cfg.bev.y_min, cfg.bev.y_max],
+            "min_hits": cfg.track.min_age,
             "hfov": round(2 * math.atan(cfg.experts.img_w / (2 * float(frame.K[0]))), 4),
             "tracks": tracks, "recovered": rec, "recovered_total": self.recovered_total,
             "map": list(self.map_hist)[-1] if self.map_hist else None,

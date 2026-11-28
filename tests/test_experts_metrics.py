@@ -60,3 +60,21 @@ def test_masked_losses_are_per_sample():
     assert torch.allclose(motion_loss(d, t, m), torch.tensor([1.0, 0.0]))
     e = existence_loss(torch.zeros(2, 3), torch.ones(2, 3), m)
     assert e[1] == 0 and abs(float(e[0]) - float(np.log(2))) < 1e-6
+
+
+def test_ego_hood_is_ignored():
+    import torch
+
+    from wmctta.experts import Detections, drop_hood_boxes, mask_hood_depth
+
+    H = 400  # hood band = bottom 24 px at hood_frac 0.06
+    det = Detections(torch.tensor([[100., 380., 600., 399.],   # the hood itself -> dropped
+                                   [10., 371., 60., 399.],     # small box low in the band -> dropped
+                                   [200., 250., 400., 399.],   # a real close car reaching the bottom -> kept
+                                   [300., 150., 340., 200.]]),  # far object -> kept
+                     torch.tensor([.9, .8, .7, .6]), torch.tensor([3, 2, 1, 0]))
+    kept = drop_hood_boxes(det, H, 0.06)
+    assert kept.labels.tolist() == [1, 0] and len(kept) == 2
+    assert drop_hood_boxes(det, H, 0.0) is det
+    d = mask_hood_depth(torch.full((1, 100, 160), 5.0), 0.06)
+    assert (d[0, 94:] == 0).all() and (d[0, :94] == 5.0).all()

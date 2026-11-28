@@ -21,6 +21,20 @@ from .geometry import BEVGrid, flying_pixels, points_to_next_frame
 VEHICLES = (1, 2, 3)
 
 
+def compatible(a: int, b: int) -> bool:
+    """Same class, or both vehicles (the detector flips between car / truck / bus on one object)."""
+    return a == b or (a in VEHICLES and b in VEHICLES)
+
+
+def box_iou(a: torch.Tensor, b: torch.Tensor) -> float:
+    ix = max(0.0, min(float(a[2]), float(b[2])) - max(float(a[0]), float(b[0])))
+    iy = max(0.0, min(float(a[3]), float(b[3])) - max(float(a[1]), float(b[1])))
+    inter = ix * iy
+    ua = (float(a[2]) - float(a[0])) * (float(a[3]) - float(a[1])) + \
+        (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1])) - inter
+    return inter / ua if ua > 0 else 0.0
+
+
 # ----------------------------------------------------------------------------- lifting / projection
 @dataclass
 class Lifted:
@@ -46,6 +60,7 @@ def lift_detections(det: Detections, depth: torch.Tensor, K: torch.Tensor, bev: 
         a0, b0 = max(0, min(a0, wd - 1)), max(0, min(b0, hd - 1))
         a1, b1 = max(a0 + 1, min(a1, wd)), max(b0 + 1, min(b1, hd))
         patch = d[b0:b1, a0:a1][~fl[b0:b1, a0:a1]]
+        patch = patch[patch > 0]  # 0 = no measurement (e.g. the masked hood rows)
         if patch.numel() == 0:
             continue
         z = float(torch.quantile(patch, 0.3))
@@ -144,7 +159,7 @@ class TrackManager:
                 if not lifted.valid[j]:
                     continue
                 lj = int(det.labels[j])
-                if lj != t.label and not (lj in VEHICLES and t.label in VEHICLES):
+                if not compatible(lj, t.label):
                     continue
                 dist = float(torch.linalg.norm(lifted.pos[j] - p))
                 if dist <= gate:
@@ -161,8 +176,11 @@ class TrackManager:
         matches, un_t, un_d = self._associate(det, lifted)
         for i, j in matches:
             t = self.tracks[i]
+            meas = lifted.pos[j].clone()
+            a = self.cfg.pos_alpha if float(det.scores[j]) >= self.cfg.pos_score else self.cfg.pos_alpha_weak
+            p = self.predicted_now(t) if t.hits >= 2 else meas
             t.prev_pos = t.pos
-            t.pos = lifted.pos[j].clone()
+            t.pos = p + a * (meas - p)
             t.size = 0.7 * t.size + 0.3 * lifted.size[j]
             t.box = det.boxes[j].clone()
             t.score = float(det.scores[j])
@@ -172,7 +190,7 @@ class TrackManager:
             t.misses = 0
             t.matched_now, t.free_now = True, False
             info.det_to_tid[j] = t.tid
-            info.obs[t.tid] = (float(t.pos[0]), float(t.pos[1]), t.score)
+            info.obs[t.tid] = (float(meas[0]), float(meas[1]), t.score)  # learning target: the measurement itself
         for i in un_t:
             t = self.tracks[i]
             p = self.predicted_now(t)
@@ -192,17 +210,45 @@ class TrackManager:
                 self.bev.y_min - 5 <= float(t.pos[1]) <= self.bev.y_max + 5
             if t.misses <= self.cfg.max_misses and inside and float(t.pos[0]) > 0.5:
                 keep.append(t)
-        self.tracks = keep
-        for j in un_d:
-            if lifted.valid[j] and float(det.scores[j]) >= self.cfg.birth_score and len(self.tracks) < self.cfg.max_tracks:
-                s0 = float(det.scores[j])
-                self.tracks.append(Track(self.next_id, int(det.labels[j]), lifted.pos[j].clone(), lifted.pos[j].clone(),
-                                         lifted.size[j].clone(), det.boxes[j].clone(), s0, quality=s0))
-                info.det_to_tid[j] = self.next_id
-                self.next_id += 1
+        self.tracks = self._merge_duplicates(keep)
+        for j in sorted(un_d, key=lambda j: -float(det.scores[j])):  # strongest box first
+            if not (lifted.valid[j] and float(det.scores[j]) >= self.cfg.birth_score):
+                continue
+            full = len(self.tracks) >= self.cfg.max_tracks
+            if full or self._covered(det.boxes[j], lifted.pos[j], int(det.labels[j])):
+                continue
+            s0 = float(det.scores[j])
+            self.tracks.append(Track(self.next_id, int(det.labels[j]), lifted.pos[j].clone(), lifted.pos[j].clone(),
+                                     lifted.size[j].clone(), det.boxes[j].clone(), s0, quality=s0))
+            info.det_to_tid[j] = self.next_id
+            self.next_id += 1
         for t in self.tracks:
             t.age += 1
         return info
+
+    def _covered(self, box: torch.Tensor, pos: torch.Tensor, label: int) -> bool:
+        """A box on an object that already has a track (a duplicate detection)."""
+        c = self.cfg
+        for t in self.tracks:
+            if not compatible(label, t.label):
+                continue
+            if box_iou(box, t.box) >= c.birth_iou or float(torch.linalg.norm(pos - t.pos)) < c.birth_sep_m:
+                return True
+        return False
+
+    def _merge_duplicates(self, tracks: list[Track]) -> list[Track]:
+        """Two tracks on one object: keep the one seen more often (then the older one)."""
+        c = self.cfg
+        gone: set[int] = set()
+        for a in range(len(tracks)):
+            for b in range(a + 1, len(tracks)):
+                ta, tb = tracks[a], tracks[b]
+                if ta.tid in gone or tb.tid in gone or not compatible(ta.label, tb.label):
+                    continue
+                if float(torch.linalg.norm(ta.pos - tb.pos)) < c.merge_m and box_iou(ta.box, tb.box) >= c.merge_iou:
+                    loser = tb if (ta.hits, -ta.tid) >= (tb.hits, -tb.tid) else ta
+                    gone.add(loser.tid)
+        return [t for t in tracks if t.tid not in gone]
 
     # ------------------------------------------------------------------ world model interface
     def features(self, n_classes: int) -> tuple[torch.Tensor, torch.Tensor, list[int], torch.Tensor]:

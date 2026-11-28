@@ -20,6 +20,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from wmctta.config import preset  # noqa: E402
+from wmctta.data.shift import SHIFT_SETTINGS  # noqa: E402
 from wmctta.pretrain import pretrain  # noqa: E402
 
 
@@ -40,7 +41,8 @@ def main():
     args = ap.parse_args()
 
     extra = json.load(open(args.downloads)).get("set", []) if args.downloads else []
-    cfg = preset(args.preset).override(extra + args.set)
+    base = SHIFT_SETTINGS if args.data == "shift" else []
+    cfg = preset(args.preset).override(base + extra + args.set)
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "config.json"), "w") as f:
         f.write(cfg.to_json())

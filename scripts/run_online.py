@@ -20,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from compare import table  # noqa: E402
+
+from wmctta.data.shift import SHIFT_SETTINGS  # noqa: E402
 from wmctta.experts import build_experts  # noqa: E402
 from wmctta.run import run_online  # noqa: E402
 from wmctta.world_model import load_world_model  # noqa: E402
@@ -74,7 +76,8 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     source, cfg0 = load_world_model(args.ckpt)
     extra = json.load(open(args.downloads)).get("set", []) if args.downloads else []
-    cfg0 = cfg0.override(extra + args.set)
+    base = SHIFT_SETTINGS if args.data == "shift" else []
+    cfg0 = cfg0.override(base + extra + args.set)
     experts = build_experts(cfg0.experts, cfg0.device, cfg0.seed)  # loaded once, shared by all methods
     results = {}
     for m in args.methods:

@@ -22,7 +22,8 @@ import torch.nn.functional as F
 
 from .config import CLASSES, ExpertsCfg
 
-COCO_TO_OURS = {"person": 0, "car": 1, "truck": 2, "bus": 3, "motorcycle": 4, "bicycle": 5}
+# detector class name -> CLASSES index; COCO names, plus SHIFT's own spelling for detectors trained on it
+COCO_TO_OURS = {"person": 0, "car": 1, "truck": 2, "bus": 3, "motorcycle": 4, "bicycle": 5, "pedestrian": 0}
 
 
 @dataclass
@@ -42,6 +43,31 @@ class Detections:
         return {"boxes": self.boxes, "scores": self.scores, "labels": self.labels}
 
 
+def drop_hood_boxes(det: Detections, img_h: int, hood_frac: float) -> Detections:
+    """Remove boxes that sit in the band of the image showing the ego car's own hood.
+
+    A box is the hood when it reaches the band and starts no higher than half a band above it:
+    anything real that close to the camera also rises well above the band.
+    """
+    if hood_frac <= 0 or len(det) == 0:
+        return det
+    band = hood_frac * img_h
+    y0, y1 = det.boxes[:, 1], det.boxes[:, 3]
+    keep = ~((y1 >= img_h - band) & (y0 >= img_h - 1.5 * band))
+    return Detections(det.boxes[keep], det.scores[keep], det.labels[keep])
+
+
+def mask_hood_depth(depth: torch.Tensor, hood_frac: float) -> torch.Tensor:
+    """Depth 0 (= no measurement) on the hood rows of a (1,h,w) depth map."""
+    if hood_frac <= 0:
+        return depth
+    h = depth.shape[-2]
+    r = h - int(math.ceil(hood_frac * h))
+    depth = depth.clone()
+    depth[..., r:, :] = 0.0
+    return depth
+
+
 # ----------------------------------------------------------------------------- real experts
 class RFDETRDetector:
     """Frozen RF-DETR. Boxes are returned at the size of the image it is given."""
@@ -57,13 +83,15 @@ class RFDETRDetector:
             from rfdetr.assets.coco_classes import COCO_CLASSES
         except ImportError:  # older package layout
             from rfdetr.util.coco_classes import COCO_CLASSES
-        self.coco = COCO_CLASSES
+        # class id -> name: the model's own names when it has them (a fine-tuned checkpoint), else COCO
+        names = getattr(self.model, "class_names", None)
+        self.names = names if isinstance(names, (dict, list, tuple)) and len(names) else COCO_CLASSES
         self.cfg = cfg
 
     def _name(self, cid: int) -> str:
-        if isinstance(self.coco, dict):
-            return self.coco.get(int(cid), "")
-        return self.coco[int(cid)] if 0 <= int(cid) < len(self.coco) else ""
+        if isinstance(self.names, dict):
+            return self.names.get(int(cid), "")
+        return self.names[int(cid)] if 0 <= int(cid) < len(self.names) else ""
 
     @torch.no_grad()
     def __call__(self, frame) -> Detections:

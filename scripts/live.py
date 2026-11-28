@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_online import make_stream  # noqa: E402
 
 from wmctta.agent import Agent  # noqa: E402
+from wmctta.data.shift import SHIFT_SETTINGS  # noqa: E402
 from wmctta.experts import build_experts  # noqa: E402
 from wmctta.viz.server import Control, LiveServer  # noqa: E402
 from wmctta.viz.telemetry import Telemetry  # noqa: E402
@@ -63,7 +64,8 @@ def main():
 
     source, cfg = load_world_model(args.ckpt)
     extra = json.load(open(args.downloads)).get("set", []) if args.downloads else []
-    cfg = cfg.override(extra + args.set + [f'online.method="{args.method}"'])
+    base = SHIFT_SETTINGS if args.data == "shift" else []
+    cfg = cfg.override(base + extra + args.set + [f'online.method="{args.method}"'])
     det, dep = build_experts(cfg.experts, cfg.device, cfg.seed)
     agent = Agent(cfg, source, det, dep)
     tel = Telemetry(agent, img_width=args.img_width, jpeg_quality=args.jpeg_quality, bev_step=args.bev_step)

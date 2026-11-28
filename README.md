@@ -51,8 +51,8 @@ Vì hai mô hình này đóng băng, world model không thể tự sửa đáp �
 | `wmctta/metrics.py`, `run.py` | mAP kiểu COCO của hộp đầu ra và của RF-DETR đứng một mình; IoU dự báo bản đồ với mốc "thế giới đứng yên". |
 | `wmctta/data/` | Thế giới giả lập với thời tiết đổi liên tục; bộ đọc SHIFT. |
 | `wmctta/viz/` | Xem hệ thống học theo thời gian thực: `telemetry.py` (gói mỗi khung thành JSON), `server.py` (máy chủ web nhỏ, luồng SSE, nút dừng/chạy), `viewer.html` (trang xem). |
-| `scripts/` | `download.py` (SHIFT + trọng số), `pretrain.py`, `run_online.py`, `live.py` (xem trực tiếp), `compare.py`, `check_shift_poses.py`. |
-| `tests/` | 49 bài kiểm thử. |
+| `scripts/` | `download.py` (SHIFT + trọng số), `pretrain.py`, `run_online.py`, `live.py` (xem trực tiếp), `finetune_rfdetr.py` (RF-DETR trên SHIFT clear/daytime), `compare.py`, `check_shift_poses.py`. |
+| `tests/` | 58 bài kiểm thử (4 bài chỉ chạy khi có GPU). |
 
 ## Ngân sách world model (bộ cấu hình `paper`)
 
@@ -187,6 +187,22 @@ Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của b�
 
 - Nhãn và độ sâu thật của SHIFT chỉ dùng để chấm: `--depth-root` chỉ phục vụ việc đánh giá dự báo bản đồ.
 - `--set section.key=value` ghi đè mọi tham số, ví dụ `'online.sync=false'` để chạy đường học nền, hoặc `'online.horizons=[1,2,3]'` để học thêm các tầm dài.
+
+## Fine-tune RF-DETR trên miền nguồn của SHIFT
+
+RF-DETR gốc học trên COCO (ảnh thật), nên trên ảnh giả lập của SHIFT nó nhận nhầm khá nhiều ngay cả khi trời đẹp. Ta fine-tune nó **chỉ trên clear/daytime của split train**: detector học hình dạng vật trong SHIFT, còn mọi thời tiết khác vẫn chưa từng thấy cho tới lúc chạy, đúng bài toán Afterimage giải. Valid/test lấy từ các chuỗi train được giữ riêng; split val (dùng cho luồng thời tiết thay đổi) không bị đụng tới.
+
+```bash
+pip install -U "rfdetr[train]"
+# 1. Xuất dữ liệu COCO: mỗi 10 khung lấy 1, ảnh đúng kích thước detector nhận lúc chạy
+python scripts/finetune_rfdetr.py prepare --shift-dir data/shift/discrete/videos/train/front --out data/shift_coco
+# 2. Fine-tune từ trọng số COCO; checkpoint tốt nhất được ghi vào data/downloads.json
+python scripts/finetune_rfdetr.py train --data data/shift_coco --out runs/rfdetr_shift --downloads data/downloads.json
+# Quay lại RF-DETR COCO để so sánh
+python scripts/finetune_rfdetr.py use-coco --downloads data/downloads.json
+```
+
+Sau bước 2, `pretrain.py`, `run_online.py`, `live.py` tự dùng detector mới (qua `--downloads`). Nên pretrain lại world model với detector mới.
 
 ## Xem trực tiếp lúc hệ thống học
 
