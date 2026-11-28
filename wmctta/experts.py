@@ -12,6 +12,7 @@ Simulated experts (synthetic test bed only)
 from __future__ import annotations
 
 import math
+import os
 import zlib
 from dataclasses import dataclass
 
@@ -92,7 +93,17 @@ class DA3Depth:
     """Frozen Depth Anything 3 (metric). Returns depth (1, H/stride, W/stride) in metres."""
 
     def __init__(self, cfg: ExpertsCfg, device: str = "cpu"):
+        # DA3 prints three INFO lines for every image; keep warnings and errors only
+        # (export DA3_LOG_LEVEL=INFO to see them again).
+        os.environ.setdefault("DA3_LOG_LEVEL", "WARN")
         from depth_anything_3.api import DepthAnything3  # optional dependency
+
+        try:  # the logger reads the variable once, at import: also set it if DA3 was imported earlier
+            from depth_anything_3.utils.logger import LOG_LEVELS, logger
+
+            logger.level = LOG_LEVELS.get(os.environ["DA3_LOG_LEVEL"].upper(), LOG_LEVELS["WARN"])
+        except (ImportError, AttributeError, KeyError):
+            pass
 
         self.model = DepthAnything3.from_pretrained(cfg.da3_path or cfg.da3_model).to(device).eval()
         self.cfg = cfg

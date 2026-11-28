@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--sequences", nargs="*", default=None)
     ap.add_argument("--select", default="clear/daytime", help="weather/timeofday of the source sequences")
     ap.add_argument("--downloads", help="downloads.json from scripts/download.py (weight paths)")
+    ap.add_argument("--no-progress", action="store_true", help="no progress bar (log lines only)")
     args = ap.parse_args()
 
     extra = json.load(open(args.downloads)).get("set", []) if args.downloads else []
@@ -45,10 +46,12 @@ def main():
         f.write(cfg.to_json())
     log_f = open(os.path.join(args.out, "pretrain_log.jsonl"), "a")
 
-    def log(msg: str):
-        print(msg, flush=True)
+    def log(msg: str, echo=None):
+        (echo or (lambda m: print(m, flush=True)))(msg)
         log_f.write(msg + "\n")
         log_f.flush()
+
+    log.accepts_echo = True
 
     e = cfg.experts
     if args.data == "synthetic":
@@ -75,7 +78,7 @@ def main():
         def make_stream(k):
             return ShiftSequences(args.img_root, args.ann, e.img_h, e.img_w, view=view,
                                   sequences=[names[k % len(names)]])
-    pretrain(cfg, make_stream, args.out, log=log)
+    pretrain(cfg, make_stream, args.out, log=log, progress=not args.no_progress)
     log(json.dumps({"saved": os.path.join(args.out, "world_model.pt")}))
 
 
