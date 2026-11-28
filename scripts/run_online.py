@@ -3,9 +3,10 @@
 
     python scripts/run_online.py --ckpt runs/src/world_model.pt --methods raw cv frozen fixed ours \
         --schedule clear:150 dusk:250 night:300 fog:300 rain:300 --out runs/online
-SHIFT (continuous shift, after scripts/download.py):
+SHIFT (after scripts/download.py): discrete val sequences, ordered day -> dusk -> night and
+clear -> cloudy -> overcast -> rainy -> foggy, --per-domain of each, as one continual stream:
     python scripts/run_online.py --ckpt runs/src_shift/world_model.pt --data shift \
-        --shift-dir data/shift/continuous/videos/1x/val/front --downloads data/downloads.json \
+        --shift-dir data/shift/discrete/videos/val/front --downloads data/downloads.json \
         --out runs/shift --set 'device="cuda"'
 """
 from __future__ import annotations
@@ -39,8 +40,13 @@ def make_stream(args, cfg):
         r = resolve_shift_dir(args.shift_dir)
         args.img_root, args.ann, view = r["img_root"], r["ann"], r["view"]
         args.depth_root = args.depth_root or r["depth_root"]
+    seqs = args.sequences
+    if seqs is None:  # continual stream from discrete domains: day -> dusk -> night, clear -> ... -> foggy
+        base = ShiftSequences(args.img_root, args.ann, e.img_h, e.img_w, view=view)
+        seqs = base.ordered_by_domain(args.per_domain, seed=args.stream_seed)
+        print(json.dumps({"stream": [base.domain_of(s) for s in seqs]}), flush=True)
     return ShiftSequences(args.img_root, args.ann, e.img_h, e.img_w, view=view, depth_root=args.depth_root,
-                          sequences=args.sequences, max_frames=args.max_frames)
+                          sequences=seqs, max_frames=args.max_frames)
 
 
 def main():
@@ -62,6 +68,7 @@ def main():
     ap.add_argument("--depth-root", help="SHIFT depth, used only to evaluate occupancy forecasts")
     ap.add_argument("--sequences", nargs="*", default=None)
     ap.add_argument("--max-frames", type=int, default=None)
+    ap.add_argument("--per-domain", type=int, default=3, help="SHIFT: sequences per weather/time-of-day domain")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)

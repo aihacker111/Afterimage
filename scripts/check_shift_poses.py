@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """Sanity check of the SHIFT extrinsics convention before trusting ego motion.
 
-    python scripts/check_shift_poses.py --ann .../det_2d.json --img-root .../img.zip --fps 10
+    python scripts/check_shift_poses.py --ann data/shift/discrete/videos/train/front/ann_index \
+        --img-root data/shift/discrete/videos/train/front/videos
 
 A car at 10 Hz should show forward speeds of roughly 0-20 m/s with small lateral motion and
 yaw rates of a few degrees per frame at most. Large lateral or negative forward motion while
@@ -32,7 +33,7 @@ def main():
     args = ap.parse_args()
     s = ShiftSequences(args.img_root, args.ann, 64, 96, extrinsics_world_to_cam=args.world_to_cam)
     for seq in s.seqs[:args.n_seq]:
-        frames = s.by_seq[seq]
+        frames = s.frames(seq)
         T = [pose_matrix(f["extrinsics"], args.world_to_cam) for f in frames if f.get("extrinsics")]
         m = np.array([ego_motion_from_camera_poses(torch.tensor(a), torch.tensor(b)).numpy()
                       for a, b in zip(T[:-1], T[1:])])

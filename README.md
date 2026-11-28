@@ -51,7 +51,7 @@ Vì hai mô hình này đóng băng, world model không thể tự sửa đáp �
 | `wmctta/metrics.py`, `run.py` | mAP kiểu COCO của hộp đầu ra và của RF-DETR đứng một mình; IoU dự báo bản đồ với mốc "thế giới đứng yên". |
 | `wmctta/data/` | Thế giới giả lập với thời tiết đổi liên tục; bộ đọc SHIFT. |
 | `scripts/` | `download.py` (SHIFT + trọng số), `pretrain.py`, `run_online.py`, `compare.py`, `check_shift_poses.py`. |
-| `tests/` | 44 bài kiểm thử. |
+| `tests/` | 46 bài kiểm thử. |
 
 ## Ngân sách world model (bộ cấu hình `paper`)
 
@@ -156,31 +156,33 @@ python scripts/run_online.py --ckpt runs/src/world_model.pt --methods raw cv fro
     --schedule clear:150 dusk:250 night:300 fog:300 rain:300 --out runs/online
 
 # SHIFT với RF-DETR và Depth Anything 3 (GPU)
-pip install rfdetr huggingface_hub opencv-python   # và Depth Anything 3 từ github.com/ByteDance-Seed/Depth-Anything-3
-python scripts/download.py all --root data         # SHIFT + trọng số, ghi data/downloads.json
-python scripts/check_shift_poses.py --ann data/shift/discrete/videos/train/front/det_2d.json \
-    --img-root data/shift/discrete/videos/train/front/img
+pip install rfdetr huggingface_hub opencv-python ijson   # và Depth Anything 3 từ github.com/ByteDance-Seed/Depth-Anything-3
+python scripts/download.py all --root data         # SHIFT (bản sao trên Hugging Face) + trọng số, ghi data/downloads.json
+python scripts/check_shift_poses.py --ann data/shift/discrete/videos/train/front/ann_index \
+    --img-root data/shift/discrete/videos/train/front/videos
 python scripts/pretrain.py --preset paper --data shift --shift-dir data/shift/discrete/videos/train/front \
     --downloads data/downloads.json --out runs/src_shift --set 'device="cuda"'
 python scripts/run_online.py --ckpt runs/src_shift/world_model.pt --data shift \
-    --shift-dir data/shift/continuous/videos/1x/val/front --downloads data/downloads.json \
-    --out runs/shift --set 'device="cuda"'
+    --shift-dir data/shift/discrete/videos/val/front --downloads data/downloads.json \
+    --per-domain 3 --out runs/shift --set 'device="cuda"'
 ```
 
-**`scripts/download.py all` làm bốn việc:**
+**Dữ liệu SHIFT: máy chủ gốc đã ngừng.** `dl.cv.ethz.ch` không còn phân giải được từ các DNS công cộng (shift-dev issue #80), nên `download.py` mặc định lấy bản sao cộng đồng trên Hugging Face (`KevinConnorLee/SHIFT`).
 
-1. **Tải SHIFT bằng script chính thức của shift-dev**, lấy từ GitHub ở lần chạy đầu:
-   - camera trước, 10 Hz, các nhóm `img`, `det_2d`, `depth`;
-   - `discrete/train` làm miền gốc và `continuous/1x/val` làm luồng trời đổi dần.
-2. **Giải nén video** `img.tar` thành `img/<chuỗi>/<khung:08d>_img_front.jpg`, cùng cách đặt tên với bộ giải nén của shift-dev (cần OpenCV).
-3. **Tải trọng số RF-DETR** bằng chính gói `rfdetr`, và **trọng số Depth Anything 3** (`DA3METRIC-LARGE`) bằng `huggingface_hub`.
-4. **Ghi `data/downloads.json`** gồm đường dẫn từng phần và các tham số `--set` trỏ tới trọng số; `--downloads` đọc lại file này.
+Bản sao này có `discrete/videos/{train,val}/front`, gồm `img.tar` (video MP4), `det_2d.json` và `seq.csv`. Hai phần nó **không có**:
+- **`continuous/`** (thời tiết đổi liên tục trong một chuỗi). Thay vào đó, `run_online.py` ghép các chuỗi rời của `val` thành một luồng liên tục theo thứ tự ban ngày → chạng vạng → đêm, và trong mỗi khoảng là quang → mây → u ám → mưa → sương. `--per-domain` chọn số chuỗi cho mỗi kiểu.
+- **Độ sâu theo từng split.** Không chấm được dự báo bản đồ bằng độ sâu thật của SHIFT; mAP vẫn chấm bình thường.
 
-Từng phần chạy riêng được: `download.py shift | rfdetr | da3`, với `--shift`, `--split`, `--framerate`, `--size`, `--model`.
+**`download.py` làm ba việc:**
+1. **Tải** `img.tar` (train ~60 GB, val ~10 GB), `det_2d.json` và `seq.csv`.
+2. **Lập chỉ mục** `det_2d.json` theo từng chuỗi vào `ann_index/`. File nhãn của train nặng ~3 GB; cài `ijson` để đọc dạng luồng, không phải nạp cả file vào RAM.
+3. **Chép video MP4 ra `videos/`**, không giải mã thành ảnh. Ảnh được giải mã ngay lúc đọc, nên không tốn hàng trăm GB ổ đĩa. Với train, chỉ chép các chuỗi trời quang, ban ngày (`--select`).
 
-Nếu máy không phân giải được máy chủ của SHIFT (`dl.cv.ethz.ch`), script dừng ngay và in các lệnh `nslookup` để kiểm tra. Có hai cách xử lý tiếp:
-- máy chủ đổi địa chỉ: dùng `--base-url <địa chỉ mới>`;
-- tải tay bằng trình duyệt vào `data/shift/<shift>/<framerate>/<split>/<view>/`: dùng `--skip-fetch` để chỉ giải nén và ghi `downloads.json`. Khi huấn luyện ban đầu, `pretrain.py` tự chọn các chuỗi bắt đầu bằng trời quang, ban ngày (`--select clear/daytime`). Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của bộ dữ liệu.
+Sau bước 3 có thể xóa `img.tar` để lấy lại chỗ.
+
+Nếu máy chủ gốc hoạt động lại: `--source ethz`, hoặc `--base-url <địa chỉ mới>`.
+
+Tải SHIFT nghĩa là bạn chấp nhận giấy phép CC BY-NC-SA 4.0 của bộ dữ liệu.
 
 - Nhãn và độ sâu thật của SHIFT chỉ dùng để chấm: `--depth-root` chỉ phục vụ việc đánh giá dự báo bản đồ.
 - `--set section.key=value` ghi đè mọi tham số, ví dụ `'online.sync=false'` để chạy đường học nền, hoặc `'online.horizons=[1,2,3]'` để học thêm các tầm dài.

@@ -6,7 +6,8 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.1", "numpy", "scipy", "pillow"]
 
 [project.optional-dependencies]
-hf = ["transformers>=4.56"]
+shift = ["opencv-python", "ijson", "huggingface_hub"]
+experts = ["rfdetr", "huggingface_hub"]
 test = ["pytest"]
 
 [tool.pytest.ini_options]
